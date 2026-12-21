@@ -16,6 +16,7 @@ namespace Mahjong.Model
         public int DealerSeat { get; }
         public Wind RoundWind { get; }
         public Tile? Offered { get; set; }
+        public int DiscardCount { get; private set; }
         public IReadOnlyList<int> Winners => _winners;
         public IEnumerable<IRuleState> RuleStates => _ruleStates.Values;
         public HandOutcome Outcome => new HandOutcome(_winners, _payments);
@@ -52,6 +53,48 @@ namespace Mahjong.Model
             }
 
             throw new InvalidOperationException("No active seats remain");
+        }
+
+        public bool TryDraw(int seat, DrawSource source, out Tile tile)
+        {
+            var hasTile = source == DrawSource.Front ? Wall.TryDrawFront(out tile) : Wall.TryDrawBack(out tile);
+            if (!hasTile) return false;
+
+            Seats[seat].Concealed.Add(tile);
+            Raise(new TileDrawnEvent(seat, tile, source));
+            return true;
+        }
+
+        public void RevealBonus(int seat, Tile tile)
+        {
+            Seats[seat].Concealed.Remove(tile);
+            Seats[seat].Bonus.Add(tile);
+            Raise(new BonusRevealedEvent(seat, tile));
+        }
+
+        public void Discard(int seat, Tile tile)
+        {
+            Seats[seat].Concealed.Remove(tile);
+            Seats[seat].Discards.Add(tile);
+            Seats[seat].Drawn = null;
+            DiscardCount++;
+            Raise(new TileDiscardedEvent(seat, tile));
+        }
+
+        public void AddClaimedMeld(ClaimMeldAction claim, TileKind kind, ClaimOffer offer)
+        {
+            var seat = Seats[claim.Seat];
+            foreach (var tile in claim.FromHand) seat.Concealed.Remove(tile);
+            Seats[offer.FromSeat].Discards.Remove(offer.Tile);
+
+            var tiles = claim.FromHand.Append(offer.Tile).OrderBy(tile => tile.Kind.Rank).ToArray();
+            AddMeld(claim.Seat, new Meld(claim.Type, kind, tiles, true, offer.FromSeat));
+        }
+
+        public void AddMeld(int seat, Meld meld)
+        {
+            Seats[seat].Melds.Add(meld);
+            Raise(new MeldMadeEvent(seat, meld));
         }
 
         public void RecordWin(int seat, Tile winningTile, ScoreResult score, IReadOnlyList<int> payments)
