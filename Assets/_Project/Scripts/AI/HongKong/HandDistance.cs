@@ -22,6 +22,19 @@ namespace Mahjong.AI.HongKong
             return Math.Min(total[setsNeeded, 1], Impossible);
         }
 
+        public int FinishedSets(TileCounts counts)
+        {
+            var total = HonorCosts(counts, SetShape.Any, 0);
+            for (var suit = 0; suit < TileCounts.SuitCount; suit++)
+            {
+                total = total.CombinedWith(_suitCosts.Get(counts, suit, SetShape.Any));
+            }
+
+            var sets = SetCosts.MaximumSets;
+            while (total[sets, 0] > 0) sets--;
+            return sets;
+        }
+
         private static SetCosts HonorCosts(TileCounts counts, SetShape shape, int requiredHonors)
         {
             var total = SetCosts.Nothing();

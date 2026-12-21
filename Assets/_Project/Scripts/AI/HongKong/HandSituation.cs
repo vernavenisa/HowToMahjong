@@ -39,6 +39,9 @@ namespace Mahjong.AI.HongKong
 
         public int CopiesLeft(int index) => Math.Max(0, TileCounts.CopiesPerKind - _visible[index]);
 
+        public HandSituation IgnoringMinimum() =>
+            new HandSituation(Melds, Bonus, SeatWind, RoundWind, _visible, WallRemaining, false);
+
         public HandSituation WithMeld(Meld meld) =>
             new HandSituation(Melds.Append(meld).ToArray(), Bonus, SeatWind, RoundWind, _visible, WallRemaining, RespectsMinimum);
     }

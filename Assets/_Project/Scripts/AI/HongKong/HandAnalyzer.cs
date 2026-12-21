@@ -28,6 +28,8 @@ namespace Mahjong.AI.HongKong
 
         public int PointsFor(int faan) => _options.PointsByFaan[Math.Min(faan, _options.LimitFaan)];
 
+        public int FinishedSets(TileCounts hand) => _distance.FinishedSets(hand);
+
         // The hand is waiting for a tile, so it holds one fewer than a complete hand.
         public IReadOnlyList<PlanEstimate> Estimate(TileCounts hand, HandSituation situation) =>
             _plans.For(hand, situation)

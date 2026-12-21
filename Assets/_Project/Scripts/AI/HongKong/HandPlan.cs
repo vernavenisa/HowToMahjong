@@ -13,6 +13,7 @@ namespace Mahjong.AI.HongKong
         public bool AllowsHonors { get; }
         public int RequiredHonors { get; }
         public int Faan { get; }
+        public string Key => $"{Id}/{Suits}";
 
         public HandPlan(string id, HandForm form, SetShape shape, int suits, bool allowsHonors, int requiredHonors, int faan)
         {
