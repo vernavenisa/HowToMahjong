@@ -17,6 +17,8 @@ namespace Mahjong.View
         [SerializeField, Tooltip("How far a chosen tile rises from the hand.")] private float _selectedRise = 0.45f;
         [SerializeField] private float _hoverRise = 0.12f;
         [SerializeField] private float _riseSpeed = 12f;
+        [SerializeField, Min(0), Tooltip("Extra room to tap above the tile, in tile widths.")] private float _tapAbove = 0.35f;
+        [SerializeField, Min(0), Tooltip("Extra room to tap below the tile, in tile widths.")] private float _tapBelow = 0.6f;
         [SerializeField] private Color _highlight = new Color(1f, 0.85f, 0.45f);
 
         private MaterialPropertyBlock _tint;
@@ -117,6 +119,14 @@ namespace Mahjong.View
 
             transform.SetLocalPositionAndRotation(position, rotation);
             transform.localScale = Vector3.one * Mathf.Lerp(_startScale, _target.Scale, eased);
+            FitTapArea();
+        }
+
+        private void FitTapArea()
+        {
+            var area = new TapArea(_filter.sharedMesh.bounds.size, _rise, _tapAbove, _tapBelow);
+            _collider.center = area.Center;
+            _collider.size = area.Size;
         }
     }
 }
