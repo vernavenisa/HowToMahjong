@@ -1,0 +1,23 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Mahjong.Model
+{
+    public sealed class PlayerView
+    {
+        public int ConcealedCount { get; }
+        public IReadOnlyList<Meld> Melds { get; }
+        public IReadOnlyList<Tile> Bonus { get; }
+        public IReadOnlyList<Tile> Discards { get; }
+        public bool IsActive { get; }
+
+        internal PlayerView(SeatState seat)
+        {
+            ConcealedCount = seat.Concealed.Count;
+            Melds = seat.Melds.ToArray();
+            Bonus = seat.Bonus.ToArray();
+            Discards = seat.Discards.ToArray();
+            IsActive = seat.IsActive;
+        }
+    }
+}
