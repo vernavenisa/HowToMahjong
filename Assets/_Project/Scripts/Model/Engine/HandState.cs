@@ -97,6 +97,13 @@ namespace Mahjong.Model
             Raise(new MeldMadeEvent(seat, meld));
         }
 
+        public void UpgradeMeld(int seat, Meld previous, Meld upgraded)
+        {
+            var melds = Seats[seat].Melds;
+            melds[melds.IndexOf(previous)] = upgraded;
+            Raise(new MeldUpgradedEvent(seat, previous, upgraded));
+        }
+
         public void RecordWin(int seat, Tile winningTile, ScoreResult score, IReadOnlyList<int> payments)
         {
             _winners.Add(seat);
