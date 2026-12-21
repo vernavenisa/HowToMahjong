@@ -31,6 +31,7 @@ namespace Mahjong.View
         private readonly Queue<GameEvent> _events = new Queue<GameEvent>();
         private readonly List<HandWonEvent> _wins = new List<HandWonEvent>();
         private TableState _state;
+        private bool _lostClaim;
         private string[] _names;
         private AiPlayer[] _players;
 
@@ -103,8 +104,9 @@ namespace Mahjong.View
             while (!engine.IsFinished)
             {
                 var claim = await SubmitDecisions(engine, cancellation);
-                ExplainLostClaim(claim);
+                _lostClaim = claim is ClaimMeldAction;
                 await PlayEvents(cancellation);
+                _lostClaim = false;
             }
         }
 
@@ -120,7 +122,7 @@ namespace Mahjong.View
 
                 var action = seat == ViewerSeat
                     ? await _human.Decide(engine.LegalActions(seat), view.Offered, cancellation)
-                    : await Think(_players[seat], view, engine.LegalActions(seat), isTurn ? _pacing.Think : 0, cancellation);
+                    : await Think(_players[seat], view, engine.LegalActions(seat), isTurn ? _pacing.TurnPause : 0, cancellation);
 
                 if (seat == ViewerSeat && !isTurn && !(action is PassAction)) claim = action;
                 engine.Submit(action);
@@ -132,8 +134,7 @@ namespace Mahjong.View
         private static async Awaitable<PlayerAction> Think(
             AiPlayer player, SeatView view, IReadOnlyList<PlayerAction> legalActions, float pause, CancellationToken cancellation)
         {
-            if (pause > 0) await Awaitable.WaitForSecondsAsync(pause, cancellation);
-
+            await Pause(pause, cancellation);
             await Awaitable.BackgroundThreadAsync();
             try
             {
@@ -151,45 +152,72 @@ namespace Mahjong.View
             while (_events.Count > 0)
             {
                 var gameEvent = _events.Dequeue();
-                _state.Apply(gameEvent);
-                _table.Show(_state, _pacing.Move);
-                _center.ShowTilesLeft(_state.WallRemaining);
-                ShowCall(gameEvent);
+                var caller = CallerOf(gameEvent);
+                var beats = _pacing.BeatsFor(gameEvent, caller == ViewerSeat);
 
-                var pause = _pacing.PauseAfter(gameEvent);
-                if (pause > 0) await Awaitable.WaitForSecondsAsync(pause, cancellation);
+                ShowCall(gameEvent, caller);
+                await Pause(beats.Announce, cancellation);
+
+                _state.Apply(gameEvent);
+                _table.Show(_state, beats.Move);
+                _center.ShowTilesLeft(_state.WallRemaining);
+                await Pause(beats.Move + beats.Hold, cancellation);
             }
         }
 
-        private void ShowCall(GameEvent gameEvent)
+        private static async Awaitable Pause(float seconds, CancellationToken cancellation)
         {
-            foreach (var panel in _panels) panel.HideCall();
+            if (seconds > 0) await Awaitable.WaitForSecondsAsync(seconds, cancellation);
+        }
 
+        private static int CallerOf(GameEvent gameEvent)
+        {
             switch (gameEvent)
             {
-                case BonusRevealedEvent revealed: PanelOf(revealed.Seat).ShowCall(GameText.Flower); break;
-                case MeldMadeEvent made: PanelOf(made.Seat).ShowCall(GameText.NameOf(made.Meld)); break;
-                case KongDeclaredEvent declared: PanelOf(declared.Seat).ShowCall(GameText.Kong); break;
-                case HandWonEvent won:
-                    _wins.Add(won);
-                    PanelOf(won.Seat).ShowCall(GameText.Win);
-                    break;
+                case MeldMadeEvent made: return made.Seat;
+                case MeldUpgradedEvent upgraded: return upgraded.Seat;
+                case KongDeclaredEvent declared: return declared.Seat;
+                case BonusRevealedEvent revealed: return revealed.Seat;
+                case HandWonEvent won: return won.Seat;
+                default: return NoSeat;
             }
         }
 
-        private void ExplainLostClaim(PlayerAction claim)
+        private void ShowCall(GameEvent gameEvent, int caller)
         {
-            if (claim == null) return;
+            foreach (var panel in _panels) panel.HideCall();
+            if (gameEvent is TileDiscardedEvent) _human.ShowMessage(string.Empty);
+            if (caller == NoSeat) return;
 
-            switch (_events.FirstOrDefault(gameEvent => gameEvent is MeldMadeEvent || gameEvent is HandWonEvent))
+            ShowPlaying(caller);
+            PanelOf(caller).ShowCall(CallName(gameEvent));
+            if (gameEvent is HandWonEvent won)
             {
-                case MeldMadeEvent made when made.Seat != ViewerSeat:
-                    _human.ShowMessage(GameText.TookPriority(_names[made.Seat], GameText.NameOf(made.Meld)));
-                    break;
-                case HandWonEvent won when won.Seat != ViewerSeat && !(claim is DeclareWinAction):
-                    _human.ShowMessage(GameText.TookPriority(_names[won.Seat], GameText.Win));
-                    break;
+                _wins.Add(won);
+                if (_lostClaim && caller != ViewerSeat) _human.ShowMessage(GameText.TookPriority(_names[caller], GameText.Win));
             }
+
+            if (gameEvent is MeldMadeEvent made && made.Meld.ClaimedFrom.HasValue && caller != ViewerSeat) ExplainClaim(made);
+        }
+
+        private static string CallName(GameEvent gameEvent)
+        {
+            switch (gameEvent)
+            {
+                case MeldMadeEvent made: return GameText.NameOf(made.Meld);
+                case BonusRevealedEvent _: return GameText.Flower;
+                case HandWonEvent _: return GameText.Win;
+                default: return GameText.Kong;
+            }
+        }
+
+        private void ExplainClaim(MeldMadeEvent made)
+        {
+            var call = GameText.NameOf(made.Meld);
+            _human.ShowMessage(_lostClaim
+                ? GameText.TookPriority(_names[made.Seat], call)
+                : GameText.Called(_names[made.Seat], call, _names[made.Meld.ClaimedFrom.Value], _state.LatestDiscard.Value.Kind));
+            _lostClaim = false;
         }
 
         private async Awaitable ShowSummary(HandEngine engine, Match match, CancellationToken cancellation)

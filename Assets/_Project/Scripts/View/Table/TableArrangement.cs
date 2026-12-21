@@ -41,29 +41,31 @@ namespace Mahjong.View
             var isKnown = seat == state.Viewer || player.IsRevealed;
             var known = isKnown ? SortHand(player.KnownHand, player.Drawn) : null;
             var hand = _layout.Hand(place, tiles, player.IsRevealed);
-            for (var index = 0; index < hand.Count; index++) placed.Add(Place(seat, hand[index], known?[index], index));
+            for (var index = 0; index < hand.Count; index++) placed.Add(Place(seat, hand[index], known?[index], index, false));
 
             for (var index = 0; index < player.Melds.Count; index++)
             {
                 var meld = player.Melds[index];
                 var firstKey = FirstUnknownMeldKey + index * KeysPerMeld;
-                placed.AddRange(_layout.Meld(place, tiles, index).Select((slot, tile) => PlaceMeldTile(seat, meld, slot, tile, firstKey + tile)));
+                var isLatest = meld == state.LatestMeld;
+                placed.AddRange(_layout.Meld(place, tiles, index).Select((slot, tile) => PlaceMeldTile(seat, meld, slot, tile, firstKey + tile, isLatest)));
             }
 
-            placed.AddRange(_layout.Discards(place, player.Discards.Count).Select((slot, index) => Place(seat, slot, player.Discards[index], index)));
-            placed.AddRange(_layout.Bonus(place, tiles).Select((slot, index) => Place(seat, slot, player.Bonus[index], index)));
+            placed.AddRange(_layout.Discards(place, player.Discards.Count).Select((slot, index) =>
+                Place(seat, slot, player.Discards[index], index, player.Discards[index] == state.LatestDiscard)));
+            placed.AddRange(_layout.Bonus(place, tiles).Select((slot, index) => Place(seat, slot, player.Bonus[index], index, false)));
         }
 
         // The owner of a face-down kong sees its middle tiles.
-        private static PlacedTile PlaceMeldTile(int seat, Meld meld, TileSlot slot, int index, int unknownKey)
+        private static PlacedTile PlaceMeldTile(int seat, Meld meld, TileSlot slot, int index, int unknownKey, bool isLatest)
         {
-            if (meld.Tiles.Count == 0) return Place(seat, slot.TurnedFaceDown(), null, unknownKey);
+            if (meld.Tiles.Count == 0) return Place(seat, slot.TurnedFaceDown(), null, unknownKey, isLatest);
 
             var isEnd = index == 0 || index == meld.Size - 1;
-            return Place(seat, meld.IsFaceDown && isEnd ? slot.TurnedFaceDown() : slot, meld.Tiles[index], unknownKey);
+            return Place(seat, meld.IsFaceDown && isEnd ? slot.TurnedFaceDown() : slot, meld.Tiles[index], unknownKey, isLatest);
         }
 
-        private static PlacedTile Place(int seat, TileSlot slot, Tile? tile, int unknownKey) =>
-            new PlacedTile(tile?.Id ?? -(seat * UnknownKeysPerPlayer + unknownKey + 1), seat, slot, tile);
+        private static PlacedTile Place(int seat, TileSlot slot, Tile? tile, int unknownKey, bool isHighlighted) =>
+            new PlacedTile(tile?.Id ?? -(seat * UnknownKeysPerPlayer + unknownKey + 1), seat, slot, tile, isHighlighted);
     }
 }

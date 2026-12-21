@@ -71,6 +71,29 @@ namespace Mahjong.View.Tests
         }
 
         [Test]
+        public void ClaimedSetIsHighlightedUntilTheNextDiscard()
+        {
+            const int caller = Viewer + 1;
+            var kind = new TileKind(TileCategory.Dots, 5);
+            var tiles = Enumerable.Range(0, 4).Select(id => new Tile(id, kind)).ToArray();
+            var state = new TableState(Viewer, HongKongRules.SeatCount, WallSize);
+            state.Apply(new TilesDealtEvent(caller, new[] { tiles[1], tiles[2], tiles[3] }));
+            state.Apply(new TilesDealtEvent(Viewer, new[] { tiles[0] }));
+
+            state.Apply(new TileDiscardedEvent(Viewer, tiles[0]));
+            CollectionAssert.AreEqual(new[] { tiles[0] }, Highlighted(state));
+
+            state.Apply(new MeldMadeEvent(caller, new Meld(MeldType.Group, kind, tiles.Take(3).ToArray(), true, Viewer)));
+            CollectionAssert.AreEquivalent(tiles.Take(3), Highlighted(state));
+
+            state.Apply(new TileDiscardedEvent(caller, tiles[3]));
+            CollectionAssert.AreEqual(new[] { tiles[3] }, Highlighted(state));
+        }
+
+        private static IEnumerable<Tile> Highlighted(TableState state) =>
+            Arrangement.For(state).Where(tile => tile.IsHighlighted).Select(tile => tile.Tile.Value);
+
+        [Test]
         public void OwnConcealedKongShowsItsMiddleTiles()
         {
             var state = new TableState(Viewer, HongKongRules.SeatCount, WallSize);

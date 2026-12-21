@@ -47,6 +47,8 @@ namespace Mahjong.View
         public static string RoundOf(Wind wind) => $"{wind} round";
         public static string TilesLeft(int count) => $"{count} tiles left";
         public static string Offer(TileKind kind) => $"Claim the {NameOf(kind)}?";
+        public static string Called(string player, string call, string discarder, TileKind kind) =>
+            $"{player} calls {call.ToLowerInvariant()} with {(discarder == You ? "your" : $"{discarder}'s")} {NameOf(kind)}.";
         public static string TookPriority(string player, string call) => $"{player}'s {call.ToLowerInvariant()} comes before your claim.";
         public static string Faan(int faan) => $"{faan} faan";
         public static string Signed(int points) => points > 0 ? $"+{points}" : points.ToString();

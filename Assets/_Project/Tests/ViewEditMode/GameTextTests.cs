@@ -22,6 +22,15 @@ namespace Mahjong.View.Tests
             Assert.AreEqual(expected, GameText.NameOf(new TileKind(category, rank)));
 
         [Test]
+        public void ExplainsWhoCalledWhat()
+        {
+            var tile = new TileKind(TileCategory.Dots, 5);
+
+            Assert.AreEqual("Kai calls pung with Mei's 5 of dots.", GameText.Called("Kai", "Pung", "Mei", tile));
+            Assert.AreEqual("Kai calls chow with your 5 of dots.", GameText.Called("Kai", "Chow", GameText.You, tile));
+        }
+
+        [Test]
         public void SignsPointChanges()
         {
             Assert.AreEqual("+8", GameText.Signed(8));

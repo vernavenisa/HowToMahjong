@@ -55,7 +55,7 @@ namespace Mahjong.View
             {
                 if (!_tiles.TryGetValue(tile.Key, out var view)) view = Bring(tile, released);
                 view.SetFace(tile.Tile, _meshes.For(tile.Tile), _materials);
-                view.SetHighlighted(tile.Tile.HasValue && tile.Tile == state.LatestDiscard);
+                view.SetHighlighted(tile.IsHighlighted);
                 view.MoveTo(tile.Slot, moveSeconds);
                 _owners[tile.Key] = tile.Seat;
             }

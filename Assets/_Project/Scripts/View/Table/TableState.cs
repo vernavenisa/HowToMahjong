@@ -13,6 +13,7 @@ namespace Mahjong.View
         public int Viewer { get; }
         public int WallRemaining { get; private set; }
         public Tile? LatestDiscard { get; private set; }
+        public Meld LatestMeld { get; private set; }
         public IReadOnlyList<PlayerTable> Players => _players;
 
         public TableState(int viewer, int playerCount, int wallSize)
@@ -26,6 +27,7 @@ namespace Mahjong.View
 
         public void Apply(GameEvent gameEvent)
         {
+            LatestMeld = null;
             switch (gameEvent)
             {
                 case TilesDealtEvent dealt:
@@ -50,6 +52,7 @@ namespace Mahjong.View
                 case MeldUpgradedEvent upgraded:
                     ForgetDrawnTiles();
                     _players[upgraded.Seat].UpgradeMeld(upgraded.Previous, upgraded.Upgraded);
+                    LatestMeld = upgraded.Upgraded;
                     break;
                 case HandWonEvent won:
                     _players[won.Seat].Reveal(won.Hand, won.Melds);
@@ -76,6 +79,7 @@ namespace Mahjong.View
             }
 
             _players[made.Seat].AddMeld(made.Meld, made.Meld.Size - (isClaimed ? 1 : 0));
+            LatestMeld = made.Meld;
         }
 
         private void ForgetDrawnTiles()
