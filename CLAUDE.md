@@ -20,6 +20,8 @@ Assets/_Project/
     Rules/           rule interfaces and RuleSet
     Rules/HongKong/  Hong Kong options, claims, patterns, scoring
     Scoring/         score results shared by every style
+  Scripts/AI/      Mahjong.AI.asmdef      (noEngineReferences, references Model)
+    HongKong/        hand analysis, plans and strategy for Hong Kong
   Scripts/View/    Mahjong.View.asmdef    (references Model, Unity.InputSystem)
   Tests/EditMode/  Mahjong.Model.Tests.asmdef
 ```
@@ -29,6 +31,7 @@ Assets/_Project/
 - A mahjong style is a `RuleSet` built from rule modules. Keep style names and values out of `Engine/` and shared `Rules/`.
 - `ProbeRuleSet` in the tests is a made-up style that fails if Hong Kong assumptions leak into the engine. Fix the engine, not the probe.
 - AI, hints and UI read a `SeatView` and choose from `HandEngine.LegalActions`. They never see the full state.
+- AI difficulty comes from `AiProfile` values. After changing AI weights, run the `AiStrengthTests`, which are `[Explicit]`.
 - Designs and plans live in `docs/superpowers/`.
 
 ## Git

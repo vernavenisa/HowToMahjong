@@ -41,6 +41,27 @@ namespace Mahjong.Model.Tests
         }
 
         [Test]
+        public void ViewShowsWhoOfferedTheTile()
+        {
+            var game = Play(new[] { Junk, ChowsFiveDots, ChowsFiveDots, Junk }, "5d");
+            Assert.IsNull(game.Engine.GetView(1).OfferedBy);
+
+            game.Discard(0, "5d");
+
+            Assert.AreEqual(0, game.Engine.GetView(1).OfferedBy);
+        }
+
+        [Test]
+        public void ViewShowsScoresAndSeatWinds()
+        {
+            var setup = new HandSetup(2, Wind.East, new[] { 5, -5, 0, 0 });
+            var players = new HandEngine(HongKongRules.Create(new HongKongOptions()), setup, new SeededRandom(1)).GetView(0).Players;
+
+            CollectionAssert.AreEqual(new[] { 5, -5, 0, 0 }, players.Select(player => player.Score));
+            CollectionAssert.AreEqual(new[] { Wind.West, Wind.North, Wind.East, Wind.South }, players.Select(player => player.SeatWind));
+        }
+
+        [Test]
         public void PungBeatsChow()
         {
             var game = Play(new[] { Junk, ChowsFiveDots, PungsFiveDots, Junk }, "5d");

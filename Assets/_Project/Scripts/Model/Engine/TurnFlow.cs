@@ -31,7 +31,7 @@ namespace Mahjong.Model
 
         public IPhase OfferClaims(HandState state, ClaimOffer offer, IPhase ifUnclaimed)
         {
-            state.Offered = offer.Tile;
+            state.Offer = offer;
             return new ClaimPhase(offer, _claimRules, ifUnclaimed, this);
         }
 

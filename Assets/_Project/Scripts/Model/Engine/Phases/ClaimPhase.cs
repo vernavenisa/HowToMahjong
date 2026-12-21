@@ -30,7 +30,7 @@ namespace Mahjong.Model
 
         public IPhase Resolve(HandState state, IReadOnlyList<PlayerAction> actions)
         {
-            state.Offered = null;
+            state.Offer = null;
 
             var claims = actions
                 .Where(action => !(action is PassAction))

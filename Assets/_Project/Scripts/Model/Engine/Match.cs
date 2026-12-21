@@ -33,7 +33,7 @@ namespace Mahjong.Model
             if (_isHandRunning) throw new InvalidOperationException("The current hand has not finished");
 
             _isHandRunning = true;
-            var engine = new HandEngine(_rules, new HandSetup(Position.DealerSeat, Position.RoundWind), _random);
+            var engine = new HandEngine(_rules, new HandSetup(Position.DealerSeat, Position.RoundWind, Scores), _random);
             engine.Subscribe(Position.DealerSeat, gameEvent =>
             {
                 if (gameEvent is HandEndedEvent ended) FinishHand(ended.Outcome);

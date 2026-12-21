@@ -15,7 +15,8 @@ namespace Mahjong.Model
         public Wall Wall { get; }
         public int DealerSeat { get; }
         public Wind RoundWind { get; }
-        public Tile? Offered { get; set; }
+        public IReadOnlyList<int> Scores { get; }
+        public ClaimOffer Offer { get; set; }
         public int DiscardCount { get; private set; }
         public IReadOnlyList<int> Winners => _winners;
         public IEnumerable<IRuleState> RuleStates => _ruleStates.Values;
@@ -27,6 +28,7 @@ namespace Mahjong.Model
             Wall = wall;
             DealerSeat = setup.DealerSeat;
             RoundWind = setup.RoundWind;
+            Scores = setup.Scores ?? new int[seatCount];
             _payments = new int[seatCount];
             _raise = raise;
         }
@@ -43,6 +45,8 @@ namespace Mahjong.Model
 
             return (T)ruleState;
         }
+
+        public Wind SeatWind(int seat) => Wind.East + (seat - DealerSeat + Seats.Count) % Seats.Count;
 
         public int NextActiveSeat(int seat)
         {

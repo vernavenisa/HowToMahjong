@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Mahjong.Model.HongKong;
@@ -117,12 +118,18 @@ namespace Mahjong.Model.Tests
             return transcript;
         }
 
-        private static string Describe(GameEvent gameEvent)
+        private static string Describe(object value)
         {
-            var properties = gameEvent.GetType().GetProperties()
-                .Select(property => property.GetValue(gameEvent))
-                .Select(value => value is IEnumerable<Tile> tiles ? string.Join(",", tiles) : value?.ToString());
-            return $"{gameEvent.GetType().Name}: {string.Join(" ", properties)}";
+            switch (value)
+            {
+                case null: return "none";
+                case string text: return text;
+                case IEnumerable items: return $"[{string.Join(", ", items.Cast<object>().Select(Describe))}]";
+            }
+
+            var type = value.GetType();
+            if (type.IsValueType) return value.ToString();
+            return $"{type.Name}({string.Join(" ", type.GetProperties().Select(property => Describe(property.GetValue(value))))})";
         }
     }
 }

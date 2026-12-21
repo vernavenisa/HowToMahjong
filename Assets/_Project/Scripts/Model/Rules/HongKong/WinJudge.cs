@@ -23,7 +23,7 @@ namespace Mahjong.Model.HongKong
 
             var isFirstDraw = seat == state.DealerSeat && state.DiscardCount == 0 && HasNoMelds(state);
             var context = new HongKongWinContext(
-                SeatWind(state, seat), state.RoundWind, drawn.Value.Kind, BonusKinds(state, seat), _options.UseBonusTiles,
+                state.SeatWind(seat), state.RoundWind, drawn.Value.Kind, BonusKinds(state, seat), _options.UseBonusTiles,
                 isSelfDraw: true,
                 isLastTile: state.Wall.Remaining == 0,
                 kongStreak: state.RuleState<HongKongRuleState>().KongStreak(state),
@@ -36,7 +36,7 @@ namespace Mahjong.Model.HongKong
         {
             var isFirstDiscard = offer.FromSeat == state.DealerSeat && state.DiscardCount == 1 && HasNoMelds(state);
             var context = new HongKongWinContext(
-                SeatWind(state, seat), state.RoundWind, offer.Tile.Kind, BonusKinds(state, seat), _options.UseBonusTiles,
+                state.SeatWind(seat), state.RoundWind, offer.Tile.Kind, BonusKinds(state, seat), _options.UseBonusTiles,
                 isLastTile: state.Wall.Remaining == 0,
                 isRobbingKong: offer.IsAddedKong,
                 isEarthly: isFirstDiscard);
@@ -64,8 +64,5 @@ namespace Mahjong.Model.HongKong
 
         private static IReadOnlyList<TileKind> BonusKinds(HandState state, int seat) =>
             state.Seats[seat].Bonus.Select(tile => tile.Kind).ToArray();
-
-        private static Wind SeatWind(HandState state, int seat) =>
-            Wind.East + (seat - state.DealerSeat + state.Seats.Count) % state.Seats.Count;
     }
 }
