@@ -20,6 +20,8 @@ Open the folder in Unity Hub with the version above.
 
 Core systems use Model/View. `Mahjong.Model` is plain C# with no engine references and is covered by edit mode tests. `Mahjong.View` handles rendering, input (Input System package) and animation.
 
+Each mahjong style is a rule set assembled from swappable modules, starting with `HongKongRules`.
+
 ## Tests
 
 Window > General > Test Runner > EditMode.
