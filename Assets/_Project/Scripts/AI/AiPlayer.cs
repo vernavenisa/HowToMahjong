@@ -34,6 +34,9 @@ namespace Mahjong.AI
             return chosen.Action;
         }
 
+        public IReadOnlyList<ScoredAction> Rank(SeatView view, IReadOnlyList<PlayerAction> legalActions) =>
+            _strategy.Rank(view, legalActions, _profile, new HandMemory(true));
+
         private ScoredAction Slip(IReadOnlyList<ScoredAction> ranked)
         {
             var best = ranked[0];

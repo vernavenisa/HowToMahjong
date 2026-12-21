@@ -62,6 +62,15 @@ namespace Mahjong.Model.Tests
         }
 
         [Test]
+        public void AdviceNeverSlips()
+        {
+            var actions = new[] { Scored(0, 10), Scored(1, 9), Scored(2, 8), Scored(3, 7) };
+            var player = new AiPlayer(new StubStrategy(actions), AlwaysSlips, new SeededRandom(1));
+
+            Assert.AreSame(actions[0], player.Rank(View(60), new PlayerAction[0])[0]);
+        }
+
+        [Test]
         public void MemoryResetsWhenANewHandStarts()
         {
             var strategy = new StubStrategy(new[] { Scored(0, 10, false, "plan-a") });

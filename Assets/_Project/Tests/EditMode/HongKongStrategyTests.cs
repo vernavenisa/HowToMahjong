@@ -115,9 +115,62 @@ namespace Mahjong.Model.Tests
         [Test]
         public void KeepsImprovingACompleteHandBelowTheMinimum()
         {
-            var table = new TestTable().Hand(Seat, "99d 456b").Exposed(Seat, "123d 456b 789c").Bonus(Seat, "3f");
+            var table = new TestTable().Hand(Seat, "123d 456d 789d 99d 234b").Bonus(Seat, "3f");
+            var top = Rank(table, table.DiscardActions(Seat), Careful, options: new HongKongOptions(minimumFaan: 4))[0];
 
-            Assert.IsInstanceOf<DiscardAction>(Rank(table, table.DiscardActions(Seat), Careful)[0].Action);
+            Assert.AreEqual(TileCategory.Bamboo, ((DiscardAction)top.Action).Tile.Kind.Category);
+            Assert.GreaterOrEqual(top.Reasons.Single(reason => reason.Id == ReasonIds.Plan).Value, 4);
+        }
+
+        [Test]
+        public void KeepsFinishedSetsWhenTheHandCannotFinishInTime([Values(0, 1)] int level)
+        {
+            var profile = new[] { AiProfiles.Beginner, AiProfiles.Casual }[level];
+            var table = new TestTable(3).Hand(Seat, "123d 5d 14b 58b 2c 6c 9c ENW");
+
+            Assert.IsFalse(Rank(table, table.DiscardActions(Seat), profile)[0].BreaksFinishedSet);
+        }
+
+        [Test]
+        public void DropsThirteenOrphansWhenATileIsGone()
+        {
+            var table = new TestTable().Hand(Seat, "19d 19b 19c ESW RGP E 5d").Discards(0, "NN").Discards(2, "NN");
+            var ranked = Rank(table, table.DiscardActions(Seat), Careful);
+
+            Assert.IsFalse(ranked.SelectMany(scored => scored.Reasons).Any(reason => reason.Subject == HongKongPatterns.ThirteenOrphans));
+        }
+
+        [Test]
+        public void AddedKongCarriesTheRiskOfBeingRobbed()
+        {
+            var table = new TestTable(20).Hand(Seat, "5d 123c 456c 7c 9c 9b 9b").Exposed(Seat, "555d").Exposed(2, "111d 333d 777d");
+            var kong = new PlayerAction[] { new DeclareKongAction(Seat, TileNotation.Kind("5d")) };
+
+            var risky = Rank(table, kong, Careful)[0];
+            var unaware = Rank(table, kong, Profile(defenceWeight: 0))[0];
+
+            Assert.Less(risky.Score, unaware.Score);
+            Assert.IsTrue(risky.Reasons.Any(reason => reason.Id == ReasonIds.RiskPercent && reason.Value > 0));
+        }
+
+        [Test]
+        public void ReportedRiskIsNeverZero()
+        {
+            var table = new TestTable().Hand(Seat, "123d 456b 78c 99c 34b N W").Discards(0, "NNN");
+            var risks = Rank(table, table.DiscardActions(Seat), AiProfiles.Casual)
+                .Select(scored => scored.Reasons.Single(reason => reason.Id == ReasonIds.RiskPercent).Value);
+
+            Assert.IsTrue(risks.All(risk => risk > 0));
+        }
+
+        [Test]
+        public void PointsTableStartingAtZeroStillGivesUsableScores()
+        {
+            var options = new HongKongOptions(minimumFaan: 0, limitFaan: 3, pointsByFaan: new[] { 0, 1, 2, 4 });
+            var table = new TestTable().Hand(Seat, "123d 456b 78c 99c 34b N W");
+            var ranked = Rank(table, table.DiscardActions(Seat), Careful, options: options);
+
+            Assert.IsTrue(ranked.All(scored => !double.IsNaN(scored.Score)));
         }
 
         [Test]
@@ -165,8 +218,9 @@ namespace Mahjong.Model.Tests
                 scoreCaution: 1);
 
         private static IReadOnlyList<ScoredAction> Rank(
-            TestTable table, IReadOnlyList<PlayerAction> actions, AiProfile profile, HandMemory memory = null) =>
-            new HongKongStrategy(new HongKongOptions()).Rank(table.View(Seat), actions, profile, memory ?? new HandMemory(true));
+            TestTable table, IReadOnlyList<PlayerAction> actions, AiProfile profile, HandMemory memory = null,
+            HongKongOptions options = null) =>
+            new HongKongStrategy(options ?? new HongKongOptions()).Rank(table.View(Seat), actions, profile, memory ?? new HandMemory(true));
 
         private static ScoredAction RankClaim(TestTable table, AiProfile profile, HandMemory memory = null) =>
             Rank(table, new PlayerAction[] { table.PungAction(Seat), new PassAction(Seat) }, profile, memory)[0];

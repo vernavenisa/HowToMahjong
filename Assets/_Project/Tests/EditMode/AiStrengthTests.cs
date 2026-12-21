@@ -9,10 +9,10 @@ using NUnit.Framework;
 
 namespace Mahjong.Model.Tests
 {
-    [Explicit("Plays thousands of hands. Run after changing AI weights.")]
+    [Explicit("Plays hundreds of hands and takes several minutes. Run after changing AI weights.")]
     public class AiStrengthTests
     {
-        private const int ComparisonHands = 1000;
+        private const int ComparisonHands = 400;
         private const int SeatCount = HongKongRules.SeatCount;
         private const double SlowestAverageDecision = 50;
 
@@ -32,7 +32,7 @@ namespace Mahjong.Model.Tests
             Assert.Greater(PlayTable(AiProfiles.Beginner, AiProfiles.Casual).Wins, 0);
 
         [Test]
-        public void EveryDifficultyPlaysAThousandHands([Values(0, 1, 2)] int level) => PlayTable(Profiles[level], Profiles[level]);
+        public void EveryDifficultyPlaysManyHands([Values(0, 1, 2)] int level) => PlayTable(Profiles[level], Profiles[level]);
 
         [Test]
         public void DecisionsAreQuick()

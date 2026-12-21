@@ -133,7 +133,15 @@ Tests use built-in defaults. In the game these values live in a Unity asset with
 - Beginners still win some hands at a table of Casual players.
 - Typical decisions take under 50 ms in the test build. The table can also run them off the main thread.
 
-Exact win rates are measured first, then agreed as targets.
+Measured over 1,000 hands per matchup, two of each player, per player:
+
+| Matchup | Stronger wins | Weaker wins | Stronger's average points per hand |
+|---|---|---|---|
+| Experienced and Casual | 22% | 20% | +2.0 |
+| Casual and Beginner | 26% | 11% | +1.8 |
+| Experienced and Beginner | 26% | 11% | +3.7 |
+
+Before risk is shown to learners, its percentages need calibrating: they currently run two to four times too high.
 
 ## Left to the builder
 

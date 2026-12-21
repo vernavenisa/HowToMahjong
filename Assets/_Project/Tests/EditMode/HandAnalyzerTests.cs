@@ -73,6 +73,23 @@ namespace Mahjong.Model.Tests
         }
 
         [Test]
+        public void DragonPairOffersNothingWhenTheOthersAreGone()
+        {
+            var estimates = Estimate("RR 123456d 78d 5b 7b 2c", seen: "RR", options: NoMinimum);
+
+            Assert.IsTrue(estimates.All(estimate => estimate.Plan.RequiredHonors == 0));
+        }
+
+        [Test]
+        public void MissingTilesThatAreGoneMakeAHandFurtherAway()
+        {
+            const string hand = "12d 456b 789c 234c 55b";
+
+            Assert.AreEqual(1, Sequences(Estimate(hand, options: NoMinimum)).TilesAway);
+            Assert.AreEqual(3, Sequences(Estimate(hand, seen: "3333d", options: NoMinimum)).TilesAway);
+        }
+
+        [Test]
         public void ThirteenOrphansWaitsOnEveryOrphan()
         {
             var best = Estimate("19d 19b 19c ESWN RGP")[0];

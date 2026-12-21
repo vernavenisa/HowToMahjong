@@ -37,11 +37,13 @@ namespace Mahjong.AI.HongKong
 
         public double Risk(TileKind kind) => _opponents.Sum(opponent => Threat(opponent) * RiskFrom(opponent, kind));
 
+        public double NoticedRisk(TileKind kind) =>
+            _opponents.Where(opponent => Threat(opponent) >= _threshold).Sum(opponent => Threat(opponent) * RiskFrom(opponent, kind));
+
         private double Threat(PlayerView opponent)
         {
             var exposed = Math.Min(opponent.Melds.Count, ThreatByExposedSets.Length - 1);
-            var threat = Math.Min(1, ThreatByExposedSets[exposed] + _wallThreat);
-            return threat >= _threshold ? threat : 0;
+            return Math.Min(1, ThreatByExposedSets[exposed] + _wallThreat);
         }
 
         private double RiskFrom(PlayerView opponent, TileKind kind)

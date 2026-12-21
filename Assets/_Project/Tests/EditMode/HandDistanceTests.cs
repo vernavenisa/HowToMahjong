@@ -97,6 +97,14 @@ namespace Mahjong.Model.Tests
         }
 
         private static int Distance(IReadOnlyList<TileKind> kinds, SetShape shape = SetShape.Any, int sets = SetsPerHand) =>
-            new HandDistance().Standard(TileCounts.From(kinds), sets, shape, TileCounts.AllSuits, true, 0);
+            new HandDistance().TilesAway(
+                TileCounts.From(kinds), Plenty(), sets, new HandPlan(HandPlan.AnyHand, HandForm.Standard, shape, TileCounts.AllSuits, true, 0, 0));
+
+        private static TileCounts Plenty()
+        {
+            var counts = new TileCounts();
+            for (var index = 0; index < TileCounts.KindCount; index++) counts.Add(index, TileCounts.CopiesPerKind);
+            return counts;
+        }
     }
 }

@@ -31,26 +31,30 @@ namespace Mahjong.AI.HongKong
         public int FinishedSets(TileCounts hand) => _distance.FinishedSets(hand);
 
         // The hand is waiting for a tile, so it holds one fewer than a complete hand.
-        public IReadOnlyList<PlanEstimate> Estimate(TileCounts hand, HandSituation situation) =>
-            _plans.For(hand, situation)
-                .Select(plan => Outline(plan, hand, situation))
+        public IReadOnlyList<PlanEstimate> Estimate(TileCounts hand, HandSituation situation)
+        {
+            var obtainable = situation.ObtainableWith(hand);
+            return _plans.For(hand, situation)
+                .Select(plan => Outline(plan, hand, obtainable, situation))
                 .Where(outline => outline != null)
                 .OrderByDescending(Value)
+                .ThenBy(outline => outline.TilesAway)
                 .Take(PlansToDetail)
-                .Select(outline => Detail(outline, hand, situation))
-                .Where(estimate => estimate.WinChance > 0 || situation.WallRemaining == 0)
+                .Select(outline => Detail(outline, hand, obtainable, situation))
                 .OrderByDescending(Value)
+                .ThenBy(estimate => estimate.TilesAway)
                 .ToArray();
+        }
 
         private double Value(PlanEstimate estimate) => estimate.WinChance * PointsFor(estimate.Faan);
 
-        private PlanEstimate Outline(HandPlan plan, TileCounts hand, HandSituation situation)
+        private PlanEstimate Outline(HandPlan plan, TileCounts hand, TileCounts obtainable, HandSituation situation)
         {
             var needsSelfDraw = situation.RespectsMinimum && plan.Faan < _options.MinimumFaan;
             var faan = plan.Faan + (needsSelfDraw ? SelfDrawFaan : 0);
             if (situation.RespectsMinimum && faan < _options.MinimumFaan) return null;
 
-            var tilesAway = TilesAway(plan, hand, situation);
+            var tilesAway = TilesAway(plan, hand, obtainable, situation);
             if (tilesAway >= HandDistance.Impossible) return null;
 
             var width = WinChanceModel.TypicalWidth(Math.Max(1, tilesAway));
@@ -58,17 +62,18 @@ namespace Mahjong.AI.HongKong
             return new PlanEstimate(plan, tilesAway, faan, needsSelfDraw, Array.Empty<HelpfulTile>(), chance);
         }
 
-        private PlanEstimate Detail(PlanEstimate outline, TileCounts hand, HandSituation situation)
+        private PlanEstimate Detail(PlanEstimate outline, TileCounts hand, TileCounts obtainable, HandSituation situation)
         {
-            var helpful = FindHelpfulTiles(outline, hand, situation);
+            var helpful = FindHelpfulTiles(outline, hand, obtainable, situation);
             var chance = WinChanceModel.Estimate(
                 outline.TilesAway, helpful.Sum(tile => tile.Copies), situation.UnseenTiles, situation.WallRemaining, outline.NeedsSelfDraw);
             return new PlanEstimate(outline.Plan, outline.TilesAway, outline.Faan, outline.NeedsSelfDraw, helpful, chance);
         }
 
-        private IReadOnlyList<HelpfulTile> FindHelpfulTiles(PlanEstimate outline, TileCounts hand, HandSituation situation)
+        private IReadOnlyList<HelpfulTile> FindHelpfulTiles(
+            PlanEstimate outline, TileCounts hand, TileCounts obtainable, HandSituation situation)
         {
-            var improves = FindImprovements(outline, hand, situation);
+            var improves = FindImprovements(outline, hand, obtainable, situation);
             var helpful = new List<HelpfulTile>();
             for (var index = 0; index < TileCounts.KindCount; index++)
             {
@@ -79,62 +84,59 @@ namespace Mahjong.AI.HongKong
             return helpful;
         }
 
-        private bool[] FindImprovements(PlanEstimate outline, TileCounts hand, HandSituation situation)
+        private bool[] FindImprovements(PlanEstimate outline, TileCounts hand, TileCounts obtainable, HandSituation situation)
         {
             var plan = outline.Plan;
             if (plan.Form == HandForm.Standard)
             {
-                return _distance.FindImprovements(
-                    hand, SetsPerHand - situation.Melds.Count, plan.Shape, plan.Suits, plan.AllowsHonors, plan.RequiredHonors,
-                    outline.TilesAway);
+                return _distance.FindImprovements(hand, obtainable, SetsPerHand - situation.Melds.Count, plan, outline.TilesAway);
             }
 
             var improves = new bool[TileCounts.KindCount];
             for (var index = 0; index < improves.Length; index++)
             {
                 hand.Add(index);
-                improves[index] = TilesAway(plan, hand, situation) < outline.TilesAway;
+                improves[index] = TilesAway(plan, hand, obtainable, situation) < outline.TilesAway;
                 hand.Remove(index);
             }
 
             return improves;
         }
 
-        private int TilesAway(HandPlan plan, TileCounts hand, HandSituation situation)
+        private int TilesAway(HandPlan plan, TileCounts hand, TileCounts obtainable, HandSituation situation)
         {
             switch (plan.Form)
             {
-                case HandForm.SevenPairs: return PairsAway(hand);
-                case HandForm.ThirteenOrphans: return OrphansAway(hand);
-                default:
-                    return _distance.Standard(
-                        hand, SetsPerHand - situation.Melds.Count, plan.Shape, plan.Suits, plan.AllowsHonors, plan.RequiredHonors);
+                case HandForm.SevenPairs: return PairsAway(hand, obtainable);
+                case HandForm.ThirteenOrphans: return OrphansAway(hand, obtainable);
+                default: return _distance.TilesAway(hand, obtainable, SetsPerHand - situation.Melds.Count, plan);
             }
         }
 
-        private static int PairsAway(TileCounts hand)
+        private static int PairsAway(TileCounts hand, TileCounts obtainable)
         {
             var kinds = 0;
             var pairs = 0;
             for (var index = 0; index < TileCounts.KindCount; index++)
             {
-                if (hand[index] > 0) kinds++;
+                if (hand[index] > 0 && obtainable[index] >= PairSize) kinds++;
                 if (hand[index] >= PairSize) pairs++;
             }
 
             return PairsPerHand - pairs + Math.Max(0, PairsPerHand - kinds);
         }
 
-        private static int OrphansAway(TileCounts hand)
+        private static int OrphansAway(TileCounts hand, TileCounts obtainable)
         {
             var kinds = 0;
             var hasPair = false;
             for (var index = 0; index < TileCounts.KindCount; index++)
             {
                 var kind = TileCounts.KindAt(index);
-                if (hand[index] == 0 || !(kind.IsTerminal || kind.IsHonor)) continue;
+                if (!kind.IsTerminal && !kind.IsHonor) continue;
+                if (obtainable[index] == 0) return HandDistance.Impossible;
 
-                kinds++;
+                kinds += hand[index] > 0 ? 1 : 0;
                 hasPair |= hand[index] >= PairSize;
             }
 

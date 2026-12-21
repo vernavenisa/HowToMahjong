@@ -34,8 +34,6 @@ namespace Mahjong.AI.HongKong
             return counts;
         }
 
-        public static bool IsPlayable(TileKind kind) => kind.IsSuited || kind.IsHonor;
-
         public static int IndexOf(TileKind kind)
         {
             if (kind.IsSuited) return (int)kind.Category * RanksPerSuit + kind.Rank - 1;

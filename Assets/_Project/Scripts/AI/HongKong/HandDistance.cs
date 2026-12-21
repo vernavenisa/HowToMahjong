@@ -1,8 +1,8 @@
 using System;
-using System.Collections.Generic;
 
 namespace Mahjong.AI.HongKong
 {
+    // Obtainable tiles are the copies held plus those that could still turn up.
     internal sealed class HandDistance
     {
         public const int Impossible = SetCosts.Impossible;
@@ -11,47 +11,38 @@ namespace Mahjong.AI.HongKong
         private const int PairSize = 2;
         private const int HonorGroup = TileCounts.SuitCount;
         private const int GroupCount = TileCounts.SuitCount + 1;
-        private const int CountBase = TileCounts.CopiesPerKind + 1;
 
         private readonly SuitCosts _suitCosts = new SuitCosts();
-        private readonly Dictionary<int, SetCosts> _honorCache = new Dictionary<int, SetCosts>();
+        private readonly CostCache _honorCosts = new CostCache();
 
-        public int Standard(TileCounts counts, int setsNeeded, SetShape shape, int suits, bool allowHonors, int requiredHonors)
+        public int TilesAway(TileCounts counts, TileCounts obtainable, int setsNeeded, HandPlan plan)
         {
             var total = SetCosts.Nothing;
             for (var group = 0; group < GroupCount; group++)
             {
-                if (Allows(group, suits, allowHonors)) total = total.CombinedWith(CostsOf(counts, group, shape, requiredHonors));
+                if (Allows(plan, group)) total = total.CombinedWith(CostsOf(counts, obtainable, group, plan.Shape, plan.RequiredHonors));
             }
 
             return Math.Min(total[setsNeeded, 1], Impossible);
         }
 
-        public bool[] FindImprovements(
-            TileCounts counts, int setsNeeded, SetShape shape, int suits, bool allowHonors, int requiredHonors, int tilesAway)
+        public bool[] FindImprovements(TileCounts counts, TileCounts obtainable, int setsNeeded, HandPlan plan, int tilesAway)
         {
             var improves = new bool[TileCounts.KindCount];
             for (var group = 0; group < GroupCount; group++)
             {
-                if (!Allows(group, suits, allowHonors)) continue;
+                if (!Allows(plan, group)) continue;
 
-                var others = SetCosts.Nothing;
-                for (var other = 0; other < GroupCount; other++)
-                {
-                    if (other != group && Allows(other, suits, allowHonors))
-                    {
-                        others = others.CombinedWith(CostsOf(counts, other, shape, requiredHonors));
-                    }
-                }
-
+                var others = CombineOthers(counts, obtainable, group, plan);
                 var first = group * TileCounts.RanksPerSuit;
                 var size = group == HonorGroup ? TileCounts.HonorCount : TileCounts.RanksPerSuit;
                 for (var index = first; index < first + size; index++)
                 {
-                    if (counts[index] >= TileCounts.CopiesPerKind) continue;
+                    if (counts[index] >= obtainable[index]) continue;
 
                     counts.Add(index);
-                    improves[index] = others.CombinedCost(CostsOf(counts, group, shape, requiredHonors), setsNeeded) < tilesAway;
+                    var costs = CostsOf(counts, obtainable, group, plan.Shape, plan.RequiredHonors);
+                    improves[index] = others.CombinedCost(costs, setsNeeded) < tilesAway;
                     counts.Remove(index);
                 }
             }
@@ -62,47 +53,56 @@ namespace Mahjong.AI.HongKong
         public int FinishedSets(TileCounts counts)
         {
             var total = SetCosts.Nothing;
-            for (var group = 0; group < GroupCount; group++) total = total.CombinedWith(CostsOf(counts, group, SetShape.Any, 0));
+            for (var group = 0; group < GroupCount; group++)
+            {
+                total = total.CombinedWith(CostsOf(counts, counts, group, SetShape.Any, 0));
+            }
 
             var sets = SetCosts.MaximumSets;
             while (total[sets, 0] > 0) sets--;
             return sets;
         }
 
-        private static bool Allows(int group, int suits, bool allowHonors) =>
-            group == HonorGroup ? allowHonors : (suits & 1 << group) != 0;
-
-        private SetCosts CostsOf(TileCounts counts, int group, SetShape shape, int requiredHonors) =>
-            group == HonorGroup ? HonorCosts(counts, shape, requiredHonors) : _suitCosts.Get(counts, group, shape);
-
-        private SetCosts HonorCosts(TileCounts counts, SetShape shape, int requiredHonors)
+        private SetCosts CombineOthers(TileCounts counts, TileCounts obtainable, int excluded, HandPlan plan)
         {
-            var key = (requiredHonors << 1) + (shape.HasFlag(SetShape.Groups) ? 1 : 0);
-            for (var honor = 0; honor < TileCounts.HonorCount; honor++) key = key * CountBase + counts[TileCounts.FirstHonor + honor];
-
-            if (!_honorCache.TryGetValue(key, out var costs))
+            var others = SetCosts.Nothing;
+            for (var group = 0; group < GroupCount; group++)
             {
-                costs = CalculateHonors(counts, shape, requiredHonors);
-                _honorCache.Add(key, costs);
+                if (group == excluded || !Allows(plan, group)) continue;
+                others = others.CombinedWith(CostsOf(counts, obtainable, group, plan.Shape, plan.RequiredHonors));
             }
 
-            return costs;
+            return others;
         }
 
-        private static SetCosts CalculateHonors(TileCounts counts, SetShape shape, int requiredHonors)
+        private static bool Allows(HandPlan plan, int group) =>
+            group == HonorGroup ? plan.AllowsHonors : (plan.Suits & 1 << group) != 0;
+
+        private SetCosts CostsOf(TileCounts counts, TileCounts obtainable, int group, SetShape shape, int requiredHonors)
+        {
+            if (group != HonorGroup) return _suitCosts.Get(counts, obtainable, group, shape);
+
+            var allowsGroups = shape.HasFlag(SetShape.Groups);
+            var prefix = (requiredHonors << 1) + (allowsGroups ? 1 : 0);
+            var key = CostCache.KeyFor(counts, obtainable, TileCounts.FirstHonor, TileCounts.HonorCount, prefix);
+            return _honorCosts.GetOrAdd(key, () => CalculateHonors(counts, obtainable, allowsGroups, requiredHonors));
+        }
+
+        private static SetCosts CalculateHonors(TileCounts counts, TileCounts obtainable, bool allowsGroups, int requiredHonors)
         {
             var total = SetCosts.Nothing;
             for (var honor = 0; honor < TileCounts.HonorCount; honor++)
             {
                 var held = counts[TileCounts.FirstHonor + honor];
+                var limit = obtainable[TileCounts.FirstHonor + honor];
                 var options = new SetCosts();
                 if ((requiredHonors & 1 << honor) == 0)
                 {
                     options.Lower(0, 0, 0);
-                    options.Lower(0, 1, Math.Max(0, PairSize - held));
+                    if (limit >= PairSize) options.Lower(0, 1, Math.Max(0, PairSize - held));
                 }
 
-                if (shape.HasFlag(SetShape.Groups)) options.Lower(1, 0, Math.Max(0, SetSize - held));
+                if (allowsGroups && limit >= SetSize) options.Lower(1, 0, Math.Max(0, SetSize - held));
                 total = total.CombinedWith(options);
             }
 

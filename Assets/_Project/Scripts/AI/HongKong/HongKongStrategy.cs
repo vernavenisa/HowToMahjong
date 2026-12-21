@@ -12,6 +12,7 @@ namespace Mahjong.AI.HongKong
         private const double UnworkablePlanWeight = 0.05;
         private const double ClaimTieBreak = 0.0001;
         private const double Percent = 100;
+        private const int LowestReportedRisk = 1;
         private const int KongSize = 4;
         private const int PungSize = 3;
 
@@ -24,12 +25,19 @@ namespace Mahjong.AI.HongKong
             _analyzer = new HandAnalyzer(options);
         }
 
+        private double TypicalPoints => Math.Max(1, _analyzer.PointsFor(_options.MinimumFaan));
+
         public IReadOnlyList<ScoredAction> Rank(
             SeatView view, IReadOnlyList<PlayerAction> legalActions, AiProfile profile, HandMemory memory)
         {
             var position = new Position(view, profile, memory, IsLastRoundLeader(view));
             var discards = new Dictionary<TileKind, Judgement>();
-            return legalActions.Select(action => Score(action, position, discards)).OrderByDescending(scored => scored.Score).ToArray();
+            return legalActions.Select(action => Score(action, position, discards))
+                .OrderByDescending(scored => scored.Score)
+                .ThenBy(scored => scored.BreaksFinishedSet)
+                .ThenBy(scored => scored.TilesAway)
+                .ThenBy(scored => scored.Risk)
+                .ToArray();
         }
 
         private bool IsLastRoundLeader(SeatView view) =>
@@ -90,22 +98,28 @@ namespace Mahjong.AI.HongKong
             var situation = isAddedToPung
                 ? position.Situation
                 : position.Situation.WithMeld(new Meld(MeldType.Group, action.Kind, tiles, false, null));
-            return JudgeWaiting(hand, situation, position);
+            var waiting = JudgeWaiting(hand, situation, position);
+            return isAddedToPung ? WithRisk(waiting, action.Kind, false, position) : waiting;
         }
 
         private Judgement JudgeDiscard(TileCounts hand, int index, HandSituation situation, Position position)
         {
-            var kind = TileCounts.KindAt(index);
             var setsBefore = _analyzer.FinishedSets(hand);
             hand.Remove(index);
             var waiting = JudgeWaiting(hand, situation, position);
             var breaksSet = _analyzer.FinishedSets(hand) < setsBefore;
             hand.Add(index);
 
+            return WithRisk(waiting, TileCounts.KindAt(index), breaksSet, position);
+        }
+
+        private Judgement WithRisk(Judgement waiting, TileKind kind, bool breaksSet, Position position)
+        {
             var risk = position.Danger.Risk(kind);
-            var cost = risk * position.RiskWeight * _analyzer.PointsFor(_options.MinimumFaan);
-            var reasons = waiting.Reasons.Append(new Reason(ReasonIds.RiskPercent, (int)Math.Round(risk * Percent))).ToArray();
-            return new Judgement(waiting.Score - cost, reasons, waiting.PlanKey, breaksSet);
+            var cost = position.Danger.NoticedRisk(kind) * position.RiskWeight * TypicalPoints;
+            var percent = Math.Max(LowestReportedRisk, (int)Math.Round(risk * Percent));
+            var reasons = waiting.Reasons.Append(new Reason(ReasonIds.RiskPercent, percent)).ToArray();
+            return new Judgement(waiting.Score - cost, reasons, waiting.PlanKey, breaksSet, waiting.TilesAway, risk);
         }
 
         private Judgement JudgeWaiting(TileCounts hand, HandSituation situation, Position position)
@@ -118,11 +132,12 @@ namespace Mahjong.AI.HongKong
                 estimates = _analyzer.Estimate(hand, situation.IgnoringMinimum());
             }
 
-            if (estimates.Count == 0) return new Judgement(0, Array.Empty<Reason>(), null, false);
+            if (estimates.Count == 0) return new Judgement(0, Array.Empty<Reason>(), null, false, HandDistance.Impossible);
 
             var best = estimates
                 .Select(estimate => (Estimate: estimate, Score: weight * Utility(estimate, position)))
                 .OrderByDescending(option => option.Score)
+                .ThenBy(option => option.Estimate.TilesAway)
                 .First();
             var reasons = new[]
             {
@@ -130,13 +145,12 @@ namespace Mahjong.AI.HongKong
                 new Reason(ReasonIds.TilesAway, best.Estimate.TilesAway),
                 new Reason(ReasonIds.HelpfulTiles, best.Estimate.HelpfulTiles.Sum(tile => tile.Copies))
             };
-            return new Judgement(best.Score, reasons, best.Estimate.Plan.Key, false);
+            return new Judgement(best.Score, reasons, best.Estimate.Plan.Key, false, best.Estimate.TilesAway);
         }
 
         private double Utility(PlanEstimate estimate, Position position)
         {
-            var typicalPoints = _analyzer.PointsFor(_options.MinimumFaan);
-            var points = typicalPoints * Math.Pow((double)_analyzer.PointsFor(estimate.Faan) / typicalPoints, position.Profile.ValueWeight);
+            var points = TypicalPoints * Math.Pow(_analyzer.PointsFor(estimate.Faan) / TypicalPoints, position.Profile.ValueWeight);
             var loyalty = estimate.Plan.Key == position.Memory.CommittedPlan ? 1 + position.Profile.PlanLoyalty : 1;
             return estimate.WinChance * points * loyalty;
         }
@@ -144,21 +158,26 @@ namespace Mahjong.AI.HongKong
         private sealed class Judgement
         {
             private readonly bool _breaksFinishedSet;
+            private readonly double _risk;
 
             public double Score { get; }
             public IReadOnlyList<Reason> Reasons { get; }
             public string PlanKey { get; }
+            public int TilesAway { get; }
 
-            public Judgement(double score, IReadOnlyList<Reason> reasons, string planKey, bool breaksFinishedSet)
+            public Judgement(
+                double score, IReadOnlyList<Reason> reasons, string planKey, bool breaksFinishedSet, int tilesAway, double risk = 0)
             {
                 Score = score;
                 Reasons = reasons;
                 PlanKey = planKey;
                 _breaksFinishedSet = breaksFinishedSet;
+                TilesAway = tilesAway;
+                _risk = risk;
             }
 
             public ScoredAction For(PlayerAction action, double adjustment = 0) =>
-                new ScoredAction(action, Score + adjustment, Reasons, PlanKey, _breaksFinishedSet);
+                new ScoredAction(action, Score + adjustment, Reasons, PlanKey, _breaksFinishedSet, TilesAway, _risk);
         }
 
         private sealed class Position
