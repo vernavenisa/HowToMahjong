@@ -17,7 +17,8 @@ namespace Mahjong.Model.HongKong
                 IsBonus);
 
             return new RuleSet(Id, SeatCount, TileSets.HongKong(options.UseBonusTiles),
-                () => new DealPhase(HandSize, _ => new BonusReplacementPhase(IsBonus, flow)));
+                () => new DealPhase(HandSize, _ => new BonusReplacementPhase(IsBonus, flow)),
+                new HongKongMatchRule(options));
         }
 
         private static bool IsBonus(TileKind kind) =>
