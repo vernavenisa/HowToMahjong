@@ -77,6 +77,22 @@ namespace Mahjong.Model.Tests
         }
 
         [Test]
+        public void MatchCarriesScoresIntoTheNextHand()
+        {
+            var match = new Match(HongKongRules.Create(new HongKongOptions(minimumFaan: 0)), 3);
+            var random = new SeededRandom(3);
+            HandEngine engine;
+            do
+            {
+                engine = match.CreateNextHand();
+                engine.Start();
+                RandomPlayer.Play(engine, random);
+            } while (match.Scores.All(score => score == 0));
+
+            CollectionAssert.AreEqual(match.Scores, match.CreateNextHand().GetView(0).Players.Select(player => player.Score));
+        }
+
+        [Test]
         public void SameSeedReplaysTheSameMatch() => CollectionAssert.AreEqual(PlayMatch(5).Scores, PlayMatch(5).Scores);
 
         [Test]

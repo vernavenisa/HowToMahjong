@@ -11,6 +11,7 @@ namespace Mahjong.Model
         public IReadOnlyList<Tile> Hand { get; }
         public Tile? Drawn { get; }
         public Tile? Offered { get; }
+        public int? OfferedBy { get; }
         public IReadOnlyList<PlayerView> Players { get; }
         public int WallRemaining { get; }
         public int DealerSeat { get; }
@@ -21,8 +22,9 @@ namespace Mahjong.Model
             Seat = seat;
             Hand = state.Seats[seat].Concealed.ToArray();
             Drawn = state.Seats[seat].Drawn;
-            Offered = state.Offered;
-            Players = state.Seats.Select((player, index) => new PlayerView(player, index == seat)).ToArray();
+            Offered = state.Offer?.Tile;
+            OfferedBy = state.Offer?.FromSeat;
+            Players = state.Seats.Select((_, player) => new PlayerView(state, player, player == seat)).ToArray();
             WallRemaining = state.Wall.Remaining;
             DealerSeat = state.DealerSeat;
             RoundWind = state.RoundWind;
