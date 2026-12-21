@@ -13,6 +13,8 @@ namespace Mahjong.View.Editor
         private const string BaseMap = "_BaseMap";
         private const string BaseColor = "_BaseColor";
         private const string Smoothness = "_Smoothness";
+        private const string SpecularHighlights = "_SpecularHighlights";
+        private const string HighlightsOff = "_SPECULARHIGHLIGHTS_OFF";
 
         public static T LoadOrCreate<T>(string path, Func<T> create) where T : Object
         {
@@ -31,6 +33,8 @@ namespace Mahjong.View.Editor
                 var material = new Material(Shader.Find(LitShader));
                 material.SetColor(BaseColor, color);
                 material.SetFloat(Smoothness, smoothness);
+                material.SetFloat(SpecularHighlights, 0);
+                material.EnableKeyword(HighlightsOff);
                 if (texture != null) material.SetTexture(BaseMap, texture);
                 return material;
             });

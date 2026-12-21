@@ -6,6 +6,10 @@ namespace Mahjong.View
 {
     public sealed class TableArrangement
     {
+        private const int UnknownKeysPerPlayer = 100;
+        private const int FirstUnknownMeldKey = 50;
+        private const int KeysPerMeld = 10;
+
         private readonly TableLayout _layout;
 
         public TableArrangement(TableLayout layout)
@@ -13,10 +17,10 @@ namespace Mahjong.View
             _layout = layout;
         }
 
-        public IReadOnlyList<PlacedTile> For(SeatView view)
+        public IReadOnlyList<PlacedTile> For(TableState state)
         {
             var placed = new List<PlacedTile>();
-            for (var seat = 0; seat < view.Players.Count; seat++) PlacePlayer(placed, view, seat);
+            for (var seat = 0; seat < state.Players.Count; seat++) PlacePlayer(placed, state, seat);
             return placed;
         }
 
@@ -27,40 +31,39 @@ namespace Mahjong.View
                 .ThenBy(tile => tile.Id)
                 .ToArray();
 
-        private void PlacePlayer(List<PlacedTile> placed, SeatView view, int seat)
+        private void PlacePlayer(List<PlacedTile> placed, TableState state, int seat)
         {
-            var player = view.Players[seat];
-            var place = (seat - view.Seat + view.Players.Count) % view.Players.Count;
-            var isViewer = seat == view.Seat;
-            var hasDrawn = isViewer && view.Drawn.HasValue;
+            var player = state.Players[seat];
+            var place = state.PlaceOf(seat);
             var tiles = new PlayerTiles(
-                player.ConcealedCount, hasDrawn, player.Melds.Select(meld => meld.Size).ToArray(), player.Bonus.Count);
+                player.HandCount, player.Drawn.HasValue, player.Melds.Select(meld => meld.Size).ToArray(), player.Bonus.Count);
 
-            var hand = _layout.Hand(place, tiles);
-            var ownTiles = isViewer ? SortHand(view.Hand, view.Drawn) : null;
-            for (var index = 0; index < hand.Count; index++) placed.Add(new PlacedTile(hand[index], ownTiles?[index]));
+            var isKnown = seat == state.Viewer || player.IsRevealed;
+            var known = isKnown ? SortHand(player.KnownHand, player.Drawn) : null;
+            var hand = _layout.Hand(place, tiles, player.IsRevealed);
+            for (var index = 0; index < hand.Count; index++) placed.Add(Place(seat, hand[index], known?[index], index));
 
             for (var index = 0; index < player.Melds.Count; index++)
             {
                 var meld = player.Melds[index];
-                var slots = _layout.Meld(place, tiles, index);
-                placed.AddRange(slots.Select((slot, tile) => PlaceMeldTile(meld, slot, tile)));
+                var firstKey = FirstUnknownMeldKey + index * KeysPerMeld;
+                placed.AddRange(_layout.Meld(place, tiles, index).Select((slot, tile) => PlaceMeldTile(seat, meld, slot, tile, firstKey + tile)));
             }
 
-            Pair(placed, _layout.Discards(place, player.Discards.Count), player.Discards);
-            Pair(placed, _layout.Bonus(place, tiles), player.Bonus);
+            placed.AddRange(_layout.Discards(place, player.Discards.Count).Select((slot, index) => Place(seat, slot, player.Discards[index], index)));
+            placed.AddRange(_layout.Bonus(place, tiles).Select((slot, index) => Place(seat, slot, player.Bonus[index], index)));
         }
 
         // The owner of a face-down kong sees its middle tiles.
-        private static PlacedTile PlaceMeldTile(Meld meld, TileSlot slot, int index)
+        private static PlacedTile PlaceMeldTile(int seat, Meld meld, TileSlot slot, int index, int unknownKey)
         {
-            if (meld.Tiles.Count == 0) return new PlacedTile(slot.TurnedFaceDown(), null);
+            if (meld.Tiles.Count == 0) return Place(seat, slot.TurnedFaceDown(), null, unknownKey);
 
             var isEnd = index == 0 || index == meld.Size - 1;
-            return new PlacedTile(meld.IsFaceDown && isEnd ? slot.TurnedFaceDown() : slot, meld.Tiles[index]);
+            return Place(seat, meld.IsFaceDown && isEnd ? slot.TurnedFaceDown() : slot, meld.Tiles[index], unknownKey);
         }
 
-        private static void Pair(List<PlacedTile> placed, IReadOnlyList<TileSlot> slots, IReadOnlyList<Tile> tiles) =>
-            placed.AddRange(slots.Select((slot, index) => new PlacedTile(slot, tiles[index])));
+        private static PlacedTile Place(int seat, TileSlot slot, Tile? tile, int unknownKey) =>
+            new PlacedTile(tile?.Id ?? -(seat * UnknownKeysPerPlayer + unknownKey + 1), seat, slot, tile);
     }
 }

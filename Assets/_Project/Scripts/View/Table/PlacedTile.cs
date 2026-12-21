@@ -5,11 +5,15 @@ namespace Mahjong.View
     // Tile is null when the viewer cannot know which tile this is.
     public readonly struct PlacedTile
     {
+        public int Key { get; }
+        public int Seat { get; }
         public TileSlot Slot { get; }
         public Tile? Tile { get; }
 
-        public PlacedTile(TileSlot slot, Tile? tile)
+        public PlacedTile(int key, int seat, TileSlot slot, Tile? tile)
         {
+            Key = key;
+            Seat = seat;
             Slot = slot;
             Tile = tile;
         }

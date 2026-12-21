@@ -23,7 +23,9 @@ Assets/_Project/
   Scripts/AI/      Mahjong.AI.asmdef      (noEngineReferences, references Model)
     HongKong/        hand analysis, plans and strategy for Hong Kong
   Scripts/View/    Mahjong.View.asmdef    (references Model, AI, Unity.InputSystem)
-    Table/           layout, tiles, camera
+    Table/           layout, tiles, camera, TableState (rebuilt from the player's own events)
+    Play/            match flow, human player, choices, wording, pacing
+    UI/              panels and buttons
     Editor/          Mahjong.View.Editor.asmdef, the Mahjong > Set Up Table menu
   Tests/EditMode/  Mahjong.Model.Tests.asmdef
   Tests/ViewEditMode/  Mahjong.View.Tests.asmdef

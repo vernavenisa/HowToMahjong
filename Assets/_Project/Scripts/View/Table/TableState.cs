@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Mahjong.Model;
+
+namespace Mahjong.View
+{
+    // Follows a hand through the events one player receives, so each step can be shown in turn.
+    public sealed class TableState
+    {
+        private readonly PlayerTable[] _players;
+
+        public int Viewer { get; }
+        public int WallRemaining { get; private set; }
+        public Tile? LatestDiscard { get; private set; }
+        public IReadOnlyList<PlayerTable> Players => _players;
+
+        public TableState(int viewer, int playerCount, int wallSize)
+        {
+            Viewer = viewer;
+            WallRemaining = wallSize;
+            _players = Enumerable.Range(0, playerCount).Select(_ => new PlayerTable()).ToArray();
+        }
+
+        public int PlaceOf(int seat) => (seat - Viewer + _players.Length) % _players.Length;
+
+        public void Apply(GameEvent gameEvent)
+        {
+            switch (gameEvent)
+            {
+                case TilesDealtEvent dealt:
+                    WallRemaining -= dealt.Count;
+                    _players[dealt.Seat].Receive(dealt.Count, dealt.Tiles);
+                    break;
+                case TileDrawnEvent drawn:
+                    Draw(drawn);
+                    break;
+                case BonusRevealedEvent revealed:
+                    ForgetDrawnTiles();
+                    _players[revealed.Seat].RevealBonus(revealed.Tile);
+                    break;
+                case TileDiscardedEvent discarded:
+                    ForgetDrawnTiles();
+                    _players[discarded.Seat].Discard(discarded.Tile);
+                    LatestDiscard = discarded.Tile;
+                    break;
+                case MeldMadeEvent made:
+                    MakeMeld(made);
+                    break;
+                case MeldUpgradedEvent upgraded:
+                    ForgetDrawnTiles();
+                    _players[upgraded.Seat].UpgradeMeld(upgraded.Previous, upgraded.Upgraded);
+                    break;
+                case HandWonEvent won:
+                    _players[won.Seat].Reveal(won.Hand, won.Melds);
+                    break;
+            }
+        }
+
+        private void Draw(TileDrawnEvent drawn)
+        {
+            ForgetDrawnTiles();
+            WallRemaining--;
+            _players[drawn.Seat].Receive(1, drawn.Tile.HasValue ? new[] { drawn.Tile.Value } : Array.Empty<Tile>());
+            _players[drawn.Seat].Drawn = drawn.Tile;
+        }
+
+        private void MakeMeld(MeldMadeEvent made)
+        {
+            ForgetDrawnTiles();
+            var isClaimed = made.Meld.ClaimedFrom.HasValue;
+            if (isClaimed)
+            {
+                _players[made.Meld.ClaimedFrom.Value].LoseDiscard();
+                LatestDiscard = null;
+            }
+
+            _players[made.Seat].AddMeld(made.Meld, made.Meld.Size - (isClaimed ? 1 : 0));
+        }
+
+        private void ForgetDrawnTiles()
+        {
+            foreach (var player in _players) player.Drawn = null;
+        }
+    }
+}

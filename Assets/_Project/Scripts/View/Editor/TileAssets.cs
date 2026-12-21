@@ -9,7 +9,7 @@ namespace Mahjong.View.Editor
         private const float CornerRadius = 0.1f;
         private const float EdgeRadius = 0.05f;
         private const float BackThickness = 0.28f;
-        private const float TileSmoothness = 0.55f;
+        private const float TileSmoothness = 0.2f;
         private const int SheetSize = 2048;
         private const int SharpnessAtAngles = 8;
 
@@ -34,10 +34,11 @@ namespace Mahjong.View.Editor
             if (AssetDatabase.LoadAssetAtPath<TileView>(ProjectPaths.TilePrefab) != null) return;
 
             System.IO.Directory.CreateDirectory(ProjectPaths.Prefabs);
-            var tile = new GameObject("Tile", typeof(MeshFilter), typeof(MeshRenderer), typeof(TileView));
+            var tile = new GameObject("Tile", typeof(MeshFilter), typeof(MeshRenderer), typeof(BoxCollider), typeof(TileView));
             var view = tile.GetComponent<TileView>();
-            view.Configure(tile.GetComponent<MeshFilter>(), tile.GetComponent<MeshRenderer>());
-            view.SetFace(theme.TileMesh, theme.MaterialsFor(true));
+            view.Configure(tile.GetComponent<MeshFilter>(), tile.GetComponent<MeshRenderer>(), tile.GetComponent<BoxCollider>());
+            tile.GetComponent<BoxCollider>().size = theme.TileMesh.bounds.size;
+            view.SetFace(null, theme.TileMesh, theme.MaterialsFor(true));
 
             PrefabUtility.SaveAsPrefabAsset(tile, ProjectPaths.TilePrefab);
             Object.DestroyImmediate(tile);

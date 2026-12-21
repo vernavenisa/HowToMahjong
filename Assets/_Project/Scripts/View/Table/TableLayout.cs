@@ -21,10 +21,11 @@ namespace Mahjong.View
             _measurements = measurements;
         }
 
-        public IReadOnlyList<TileSlot> Hand(int place, PlayerTiles tiles)
+        public IReadOnlyList<TileSlot> Hand(int place, PlayerTiles tiles, bool isRevealed = false)
         {
             var line = LineFor(place);
-            var pose = place == 0 ? TilePose.Leaning : TilePose.Standing;
+            var hiddenPose = isRevealed ? TilePose.FaceUp : TilePose.Standing;
+            var pose = place == 0 ? TilePose.Leaning : hiddenPose;
             var width = HandWidth(line, tiles) + (line.MeldsInFront ? 0 : MeldsWidth(line, tiles));
             var step = Step(line.HandScale);
             var start = (step - width) / 2;

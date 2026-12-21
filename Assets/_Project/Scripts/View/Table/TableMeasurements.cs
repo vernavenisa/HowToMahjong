@@ -17,7 +17,7 @@ namespace Mahjong.View
         [field: SerializeField] public DiscardArea SideDiscards { get; private set; } = new DiscardArea(5.4f, 10);
 
         [field: SerializeField] public HandLine OwnLine { get; private set; } = new HandLine(8.7f, 6.5f, 1.75f, 0.88f, 0.75f, 18f, 0f, true);
-        [field: SerializeField] public HandLine SideLine { get; private set; } = new HandLine(10.6f, 11.9f, 0.75f, 0.75f, 0.75f, 11f, 0.8f, false);
+        [field: SerializeField] public HandLine SideLine { get; private set; } = new HandLine(10.6f, 11.9f, 0.75f, 0.75f, 0.75f, 11f, 0.4f, false);
         [field: SerializeField] public HandLine FarLine { get; private set; } = new HandLine(6.6f, 7.7f, 0.75f, 0.75f, 0.75f, 11f, 0f, false);
     }
 }

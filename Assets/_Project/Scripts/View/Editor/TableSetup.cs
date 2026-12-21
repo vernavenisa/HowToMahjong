@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -11,16 +12,18 @@ namespace Mahjong.View.Editor
     {
         private const string SetUpMenu = "Mahjong/Set Up Table";
         private const string RebuildMenu = "Mahjong/Rebuild Table...";
+        private const string TextSettingsFilter = "t:TMP_Settings";
         private const int SmoothEdgeSamples = 4;
 
         [MenuItem(SetUpMenu)]
         private static void SetUp()
         {
-            if (!CanStart()) return;
+            if (!CanStart() || !HasTextResources()) return;
 
             var settings = AssetFactory.LoadOrCreate(ProjectPaths.TableSettings, ScriptableObject.CreateInstance<TableSettings>);
             var theme = TileAssets.LoadOrCreateTheme(settings.Measurements);
             TileAssets.EnsurePrefab(theme);
+            PlayAssets.EnsureAll();
             UseLandscape();
             SharpenRendering();
             AssetDatabase.SaveAssets();
@@ -28,20 +31,20 @@ namespace Mahjong.View.Editor
             if (File.Exists(ProjectPaths.GameScene)) EditorSceneManager.OpenScene(ProjectPaths.GameScene);
             else TableScene.Create();
 
-            Debug.Log("The mahjong table is ready. Press Play to see a hand in progress.");
+            Debug.Log("The mahjong table is ready. Press Play to start a match.");
         }
 
         [MenuItem(RebuildMenu)]
         private static void Rebuild()
         {
-            const string question = "This replaces the table scene, tile prefab, materials and table settings. Any changes you made to them will be lost.";
+            const string question = "This replaces the table scene, tile prefab, materials, opponents and table settings. Any changes you made to them will be lost.";
             if (!CanStart() || !EditorUtility.DisplayDialog("Rebuild the table?", question, "Rebuild", "Cancel")) return;
 
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var generated = new[]
             {
                 ProjectPaths.GameScene, ProjectPaths.TilePrefab, ProjectPaths.TileTheme, ProjectPaths.TableSettings,
-                ProjectPaths.TileMesh, ProjectPaths.Materials
+                ProjectPaths.TileMesh, ProjectPaths.Materials, ProjectPaths.Pacing, ProjectPaths.Profiles
             };
             foreach (var path in generated) AssetDatabase.DeleteAsset(path);
             SetUp();
@@ -62,6 +65,22 @@ namespace Mahjong.View.Editor
             }
 
             return EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
+        }
+
+        // Text needs TextMeshPro's own resources. They are imported once, then setup carries on by itself.
+        private static bool HasTextResources()
+        {
+            if (AssetDatabase.FindAssets(TextSettingsFilter).Length > 0) return true;
+
+            AssetDatabase.importPackageCompleted += ContinueAfterImport;
+            TMP_PackageResourceImporter.ImportResources(true, false, false);
+            return false;
+        }
+
+        private static void ContinueAfterImport(string packageName)
+        {
+            AssetDatabase.importPackageCompleted -= ContinueAfterImport;
+            EditorApplication.delayCall += SetUp;
         }
 
         private static void UseLandscape()

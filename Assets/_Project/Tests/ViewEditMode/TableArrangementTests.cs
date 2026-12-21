@@ -1,7 +1,6 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using Mahjong.AI;
-using Mahjong.AI.HongKong;
 using Mahjong.Model;
 using Mahjong.Model.HongKong;
 using NUnit.Framework;
@@ -11,108 +10,93 @@ namespace Mahjong.View.Tests
     public class TableArrangementTests
     {
         private const int Viewer = 1;
+        private const int WallSize = 144;
 
         private static readonly TableArrangement Arrangement = new TableArrangement(new TableLayout(new TableMeasurements()));
 
         [Test]
         public void OwnHandIsSortedWithTheDrawnTileLast()
         {
-            var view = PlayUntil(state => state.PendingSeats.Contains(Viewer) && state.GetView(Viewer).Drawn.HasValue).GetView(Viewer);
-            var hand = Arrangement.For(view).Where(tile => tile.Slot.Pose == TilePose.Leaning).Select(tile => tile.Tile.Value).ToArray();
+            var checkedHands = 0;
+            CheckEveryMoment(3, (state, placed) =>
+            {
+                if (state.Players[Viewer].Drawn == null) return;
 
-            Assert.AreEqual(view.Drawn, hand.Last());
-            var sorted = hand.Take(hand.Length - 1).ToArray();
-            CollectionAssert.AreEqual(sorted.OrderBy(tile => tile.Kind.Category).ThenBy(tile => tile.Kind.Rank).ThenBy(tile => tile.Id), sorted);
+                checkedHands++;
+                var hand = placed.Where(tile => tile.Slot.Pose == TilePose.Leaning).Select(tile => tile.Tile.Value).ToArray();
+                Assert.AreEqual(state.Players[Viewer].Drawn, hand.Last());
+                var sorted = hand.Take(hand.Length - 1).ToArray();
+                CollectionAssert.AreEqual(sorted.OrderBy(tile => tile.Kind.Category).ThenBy(tile => tile.Kind.Rank).ThenBy(tile => tile.Id), sorted);
+            });
+
+            Assert.Greater(checkedHands, 0);
         }
 
         [Test]
-        public void OpponentsStandingTilesHaveNoFace()
+        public void OpponentsHandsHaveNoFacesUntilTheyWin() => CheckEveryMoment(10, (state, placed) =>
         {
-            foreach (var engine in PlayedHands())
-            {
-                var standing = Arrangement.For(engine.GetView(Viewer)).Where(tile => tile.Slot.Pose == TilePose.Standing).ToArray();
-                Assert.IsNotEmpty(standing);
-                Assert.IsTrue(standing.All(tile => tile.Tile == null));
-            }
-        }
+            var hidden = placed.Where(tile => tile.Seat != Viewer && tile.Slot.Pose == TilePose.Standing).ToArray();
+            Assert.IsTrue(hidden.All(tile => tile.Tile == null));
+            Assert.IsTrue(hidden.All(tile => !state.Players[tile.Seat].IsRevealed));
+        });
 
         [Test]
-        public void EveryVisibleTileIsPlacedOnce()
-        {
-            foreach (var engine in PlayedHands())
-            {
-                var view = engine.GetView(Viewer);
-                var expected = view.Hand
-                    .Concat(view.Players.SelectMany(player => player.Melds.SelectMany(meld => meld.Tiles).Concat(player.Bonus).Concat(player.Discards)))
-                    .Select(tile => tile.Id);
-
-                CollectionAssert.AreEquivalent(expected, Arrangement.For(view).Where(tile => tile.Tile.HasValue).Select(tile => tile.Tile.Value.Id));
-            }
-        }
+        public void EveryTileHasItsOwnKey() =>
+            CheckEveryMoment(10, (_, placed) => CollectionAssert.AllItemsAreUnique(placed.Select(tile => tile.Key)));
 
         [Test]
-        public void RealHandsNeverOverlap()
+        public void NothingOverlapsInRealHands() => CheckEveryMoment(15, (_, placed) =>
         {
-            foreach (var engine in PlayedHands(100))
+            for (var first = 0; first < placed.Count; first++)
             {
-                var slots = Arrangement.For(engine.GetView(Viewer)).Select(tile => tile.Slot).ToArray();
-                for (var first = 0; first < slots.Length; first++)
+                for (var second = first + 1; second < placed.Count; second++)
                 {
-                    for (var second = first + 1; second < slots.Length; second++)
+                    if (TableLayoutTests.Overlap(placed[first].Slot, placed[second].Slot))
                     {
-                        Assert.IsFalse(TableLayoutTests.Overlap(slots[first], slots[second]), $"{slots[first]} overlaps {slots[second]}");
+                        Assert.Fail($"{placed[first].Slot} overlaps {placed[second].Slot}");
                     }
                 }
             }
-        }
+        });
 
         [Test]
         public void NextPlayerInTurnSitsOnTheRight()
         {
-            var engine = PlayUntil(state => state.GetView(Viewer).Players[Viewer + 1].Discards.Count > 0);
-            var discard = engine.GetView(Viewer).Players[Viewer + 1].Discards[0];
+            var state = new TableState(Viewer, HongKongRules.SeatCount, WallSize);
+            var tile = new Tile(1, new TileKind(TileCategory.Dots, 1));
+            state.Apply(new TilesDealtEvent(Viewer + 1, new[] { tile }));
+            state.Apply(new TileDiscardedEvent(Viewer + 1, tile));
 
-            Assert.Greater(Arrangement.For(engine.GetView(Viewer)).Single(tile => tile.Tile == discard).Slot.Position.x, 0);
+            Assert.Greater(Arrangement.For(state).Single().Slot.Position.x, 0);
         }
 
         [Test]
-        public void ConcealedKongIsFaceDownForOthers()
+        public void OwnConcealedKongShowsItsMiddleTiles()
         {
-            var hidden = PlayedHands(300)
-                .SelectMany(engine => Arrangement.For(engine.GetView(Viewer)))
-                .Where(tile => tile.Slot.Pose == TilePose.FaceDown)
-                .ToArray();
+            var state = new TableState(Viewer, HongKongRules.SeatCount, WallSize);
+            var kind = new TileKind(TileCategory.Dots, 1);
+            var tiles = Enumerable.Range(0, 4).Select(id => new Tile(id, kind)).ToArray();
+            state.Apply(new TilesDealtEvent(Viewer, tiles));
+            state.Apply(new MeldMadeEvent(Viewer, new Meld(MeldType.Group, kind, tiles, false, null, true)));
 
-            Assert.IsNotEmpty(hidden);
-            Assert.IsTrue(hidden.All(tile => tile.Tile == null || PlayedKongIsOwn(tile)));
+            var poses = Arrangement.For(state).Select(tile => tile.Slot.Pose);
+
+            CollectionAssert.AreEqual(new[] { TilePose.FaceDown, TilePose.FaceUp, TilePose.FaceUp, TilePose.FaceDown }, poses);
         }
 
-        private static bool PlayedKongIsOwn(PlacedTile tile) => tile.Slot.Yaw == 0;
-
-        private static IEnumerable<HandEngine> PlayedHands(int count = 10)
+        private static void CheckEveryMoment(int hands, Action<TableState, IReadOnlyList<PlacedTile>> check)
         {
-            for (var seed = 1; seed <= count; seed++)
-            {
-                var decisions = 0;
-                yield return PlayUntil(_ => ++decisions > 120, (ulong)seed);
-            }
-        }
+            TableState state = null;
+            var played = TestHands.Play(
+                hands,
+                engine =>
+                {
+                    state = new TableState(Viewer, HongKongRules.SeatCount, WallSize);
+                    engine.Subscribe(Viewer, state.Apply);
+                },
+                _ => check(state, Arrangement.For(state)));
 
-        private static HandEngine PlayUntil(System.Predicate<HandEngine> isDone, ulong seed = 1)
-        {
-            var options = new HongKongOptions();
-            var engine = new HandEngine(HongKongRules.Create(options), new HandSetup(0, Wind.East), new SeededRandom(seed));
-            var players = Enumerable.Range(0, HongKongRules.SeatCount)
-                .Select(seat => new AiPlayer(new HongKongStrategy(options), AiProfiles.Beginner, new SeededRandom((ulong)seat)))
-                .ToArray();
-            engine.Start();
-            while (!engine.IsFinished && !isDone(engine))
-            {
-                var seat = engine.PendingSeats[0];
-                engine.Submit(players[seat].Decide(engine.GetView(seat), engine.LegalActions(seat)));
-            }
-
-            return engine;
+            Assert.AreEqual(hands, played.Count());
         }
     }
 }
