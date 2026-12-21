@@ -3,6 +3,7 @@
     "rootNamespace": "Mahjong.Model.Tests",
     "references": [
         "Mahjong.Model",
+        "Mahjong.AI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
