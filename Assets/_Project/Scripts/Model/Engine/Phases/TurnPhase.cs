@@ -8,12 +8,14 @@ namespace Mahjong.Model
     {
         private readonly int _seat;
         private readonly IReadOnlyList<ITurnActionRule> _rules;
+        private readonly IDiscardRule _discardRule;
         private readonly TurnFlow _flow;
 
-        public TurnPhase(int seat, IReadOnlyList<ITurnActionRule> rules, TurnFlow flow)
+        public TurnPhase(int seat, IReadOnlyList<ITurnActionRule> rules, IDiscardRule discardRule, TurnFlow flow)
         {
             _seat = seat;
             _rules = rules;
+            _discardRule = discardRule;
             _flow = flow;
         }
 
@@ -21,7 +23,9 @@ namespace Mahjong.Model
         {
             if (seat != _seat) return Array.Empty<PlayerAction>();
 
-            var discards = state.Seats[seat].Concealed.Select(tile => new DiscardAction(seat, tile));
+            var discards = state.Seats[seat].Concealed
+                .Where(tile => _discardRule == null || _discardRule.Allows(state, seat, tile))
+                .Select(tile => new DiscardAction(seat, tile));
             return _rules.SelectMany(rule => rule.GetActions(state, seat)).Concat(discards).ToArray();
         }
 

@@ -49,13 +49,15 @@ namespace Mahjong.Model
         public void Submit(PlayerAction action)
         {
             if (action == null) throw new ArgumentNullException(nameof(action));
-            if (!LegalActions(action.Seat).Contains(action))
+
+            var legalAction = LegalActions(action.Seat).FirstOrDefault(action.Equals);
+            if (legalAction == null)
             {
                 throw new InvalidOperationException($"{action.GetType().Name} is not legal for seat {action.Seat}");
             }
 
             _pending.Remove(action.Seat);
-            _submitted.Add(action.Seat, action);
+            _submitted.Add(action.Seat, legalAction);
             if (_pending.Count > 0) return;
 
             var actions = _submitted.Values.ToArray();
@@ -95,18 +97,26 @@ namespace Mahjong.Model
         {
             if (_isDelivering) return;
 
+            var failures = new List<Exception>();
             _isDelivering = true;
-            try
+            while (_events.Count > 0) Deliver(_events.Dequeue(), failures);
+            _isDelivering = false;
+
+            if (failures.Count > 0) throw new AggregateException("A game event listener failed", failures);
+        }
+
+        private void Deliver(GameEvent gameEvent, List<Exception> failures)
+        {
+            foreach (var (seat, listener) in _listeners.ToArray())
             {
-                while (_events.Count > 0)
+                try
                 {
-                    var gameEvent = _events.Dequeue();
-                    foreach (var (seat, listener) in _listeners.ToArray()) listener(gameEvent.ViewedBy(seat));
+                    listener(gameEvent.ViewedBy(seat));
                 }
-            }
-            finally
-            {
-                _isDelivering = false;
+                catch (Exception exception)
+                {
+                    failures.Add(exception);
+                }
             }
         }
     }

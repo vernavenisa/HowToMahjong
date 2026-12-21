@@ -44,9 +44,10 @@ namespace Mahjong.Model.HongKong
             return Judge(state, seat, HandKinds(state, seat).Append(offer.Tile.Kind), context);
         }
 
-        public void PayWinner(HandState state, int seat, Tile winningTile, ScoreResult score, int? discarder)
+        public void PayWinner(
+            HandState state, int seat, IReadOnlyList<int> allWinners, Tile winningTile, ScoreResult score, int? discarder)
         {
-            var payments = HongKongPayment.Calculate(_options, score.Total, seat, discarder, state.Seats.Count);
+            var payments = HongKongPayment.Calculate(_options, score.Total, seat, allWinners, discarder, state.Seats.Count);
             state.RecordWin(seat, winningTile, score, payments);
         }
 

@@ -68,6 +68,39 @@ namespace Mahjong.Model.Tests
         }
 
         [Test]
+        public void PlaysTheEnginesOwnTileWhenTheCallersCopyDiffers()
+        {
+            var real = TileSet.CreateTiles()[0];
+            var fake = new Tile(real.Id, new TileKind(TileCategory.Dragon, 1));
+            PlayerAction resolved = null;
+            var engine = Start(new ScriptedPhase(
+                seat => seat == 0 ? new PlayerAction[] { new DiscardAction(0, real) } : new PlayerAction[0],
+                (_, actions) =>
+                {
+                    resolved = actions[0];
+                    return null;
+                }));
+
+            engine.Submit(new DiscardAction(0, fake));
+
+            Assert.AreEqual(real.Kind, ((DiscardAction)resolved).Tile.Kind);
+        }
+
+        [Test]
+        public void FailingListenerDoesNotBlockOtherEvents()
+        {
+            var engine = Create(ScriptedPhase.PassFor(new[] { 0 }));
+            var ended = false;
+            engine.Subscribe(0, _ => throw new InvalidOperationException("broken listener"));
+            engine.Subscribe(1, gameEvent => ended |= gameEvent is HandEndedEvent);
+
+            Assert.Throws<AggregateException>(engine.Start);
+            Assert.Throws<AggregateException>(() => engine.Submit(new PassAction(0)));
+
+            Assert.IsTrue(ended);
+        }
+
+        [Test]
         public void RejectsActionAfterHandEnds()
         {
             var engine = Start(ScriptedPhase.PassFor(new[] { 0 }));

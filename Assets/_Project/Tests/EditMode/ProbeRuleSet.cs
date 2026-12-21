@@ -19,7 +19,8 @@ namespace Mahjong.Model.Tests
                 new ITurnActionRule[] { new WinOnLargeGroup() },
                 new IClaimRule[] { new GroupClaim() },
                 new ContinueUntilEnoughWinners(),
-                _ => false);
+                _ => false,
+                new KeepJokers());
 
             return new RuleSet("probe", SeatCount, TileSets.American(),
                 () => new DealPhase(HandSize, state => new PassTilesPhase(flow.Draw(state.DealerSeat, DrawSource.Front))));
@@ -123,6 +124,14 @@ namespace Mahjong.Model.Tests
                 state.RecordWin(action.Seat, state.Seats[action.Seat].Melds.Last().Tiles[0], Score, payments);
                 return flow.EndAfterWin(state, action.Seat);
             }
+        }
+
+        private sealed class KeepJokers : IDiscardRule
+        {
+            public bool Allows(HandState state, int seat, Tile tile) =>
+                !IsJoker(tile) || state.Seats[seat].Concealed.All(IsJoker);
+
+            private static bool IsJoker(Tile tile) => tile.Kind.Category == TileCategory.Joker;
         }
 
         private sealed class ContinueUntilEnoughWinners : IHandEndRule

@@ -109,6 +109,17 @@ namespace Mahjong.Model.Tests
         }
 
         [Test]
+        public void SharedPaymentsAreNotChargedToOtherWinners()
+        {
+            var game = OfferFiveDotsToTwoReadyHands(new HongKongOptions(discardPayment: DiscardPayment.SharedByAll));
+
+            game.Win(1);
+            game.Win(3);
+
+            CollectionAssert.AreEqual(new[] { -68, 6, -34, 96 }, game.Engine.Outcome.Payments);
+        }
+
+        [Test]
         public void ClaimedMeldMustBeFollowedByDiscard()
         {
             var game = Play(new[] { Junk, Junk, PungsFiveDots, Junk }, "5d");

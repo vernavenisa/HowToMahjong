@@ -25,12 +25,13 @@ namespace Mahjong.Model.HongKong
 
         public IPhase Apply(HandState state, IReadOnlyList<PlayerAction> claims, ClaimOffer offer, TurnFlow flow)
         {
-            foreach (var claim in claims)
+            var winners = claims.Select(claim => claim.Seat).ToArray();
+            foreach (var seat in winners)
             {
-                _judge.PayWinner(state, claim.Seat, offer.Tile, _judge.JudgeClaim(state, claim.Seat, offer), offer.FromSeat);
+                _judge.PayWinner(state, seat, winners, offer.Tile, _judge.JudgeClaim(state, seat, offer), offer.FromSeat);
             }
 
-            return flow.EndAfterWin(state, claims.Last().Seat);
+            return flow.EndAfterWin(state, winners.Last());
         }
     }
 }

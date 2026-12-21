@@ -43,6 +43,17 @@ namespace Mahjong.Model.Tests
         }
 
         [Test]
+        public void RuleSetCanForbidADiscard()
+        {
+            var engine = PlayToOfferedDot();
+
+            Claim(engine, 4);
+
+            Assert.IsTrue(engine.GetView(2).Hand.Any(tile => tile.Kind.Category == TileCategory.Joker));
+            Assert.IsFalse(engine.LegalActions(2).OfType<DiscardAction>().Any(action => action.Tile.Kind.Category == TileCategory.Joker));
+        }
+
+        [Test]
         public void PlayContinuesAfterFirstWin()
         {
             var engine = PlayToFirstWin();

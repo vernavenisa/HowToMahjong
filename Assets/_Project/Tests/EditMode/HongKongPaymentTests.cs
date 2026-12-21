@@ -52,6 +52,6 @@ namespace Mahjong.Model.Tests
         }
 
         private static IReadOnlyList<int> Pay(HongKongOptions options, int faan, int? discarder) =>
-            HongKongPayment.Calculate(options, faan, 0, discarder, SeatCount);
+            HongKongPayment.Calculate(options, faan, 0, new[] { 0 }, discarder, SeatCount);
     }
 }

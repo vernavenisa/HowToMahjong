@@ -9,22 +9,25 @@ namespace Mahjong.Model
         private readonly IReadOnlyList<IClaimRule> _claimRules;
         private readonly IHandEndRule _endRule;
         private readonly Predicate<TileKind> _isBonus;
+        private readonly IDiscardRule _discardRule;
 
         public TurnFlow(
             IReadOnlyList<ITurnActionRule> turnRules,
             IReadOnlyList<IClaimRule> claimRules,
             IHandEndRule endRule,
-            Predicate<TileKind> isBonus)
+            Predicate<TileKind> isBonus,
+            IDiscardRule discardRule = null)
         {
             _turnRules = turnRules;
             _claimRules = claimRules;
             _endRule = endRule;
             _isBonus = isBonus;
+            _discardRule = discardRule;
         }
 
         public IPhase Draw(int seat, DrawSource source) => new DrawPhase(seat, source, this, _endRule, _isBonus);
 
-        public IPhase Decide(int seat) => new TurnPhase(seat, _turnRules, this);
+        public IPhase Decide(int seat) => new TurnPhase(seat, _turnRules, _discardRule, this);
 
         public IPhase OfferClaims(HandState state, ClaimOffer offer, IPhase ifUnclaimed)
         {

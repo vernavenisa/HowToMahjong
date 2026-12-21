@@ -21,7 +21,7 @@ namespace Mahjong.Model.HongKong
         public IPhase Apply(HandState state, PlayerAction action, TurnFlow flow)
         {
             var score = _judge.JudgeSelfDraw(state, action.Seat);
-            _judge.PayWinner(state, action.Seat, state.Seats[action.Seat].Drawn.Value, score, null);
+            _judge.PayWinner(state, action.Seat, new[] { action.Seat }, state.Seats[action.Seat].Drawn.Value, score, null);
             return flow.EndAfterWin(state, action.Seat);
         }
     }

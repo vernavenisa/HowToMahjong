@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Mahjong.Model.HongKong
 {
@@ -7,14 +8,15 @@ namespace Mahjong.Model.HongKong
         private const int HalfShare = 2;
         private const int QuarterShare = 4;
 
-        public static IReadOnlyList<int> Calculate(HongKongOptions options, int faan, int winner, int? discarder, int seatCount)
+        public static IReadOnlyList<int> Calculate(
+            HongKongOptions options, int faan, int winner, IReadOnlyList<int> allWinners, int? discarder, int seatCount)
         {
             var points = options.PointsByFaan[faan];
             var payments = new int[seatCount];
 
             for (var seat = 0; seat < seatCount; seat++)
             {
-                if (seat == winner) continue;
+                if (allWinners.Contains(seat)) continue;
 
                 var owed = AmountOwed(options.DiscardPayment, points, seat, discarder);
                 payments[seat] -= owed;
