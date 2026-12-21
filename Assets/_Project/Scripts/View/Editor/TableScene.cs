@@ -1,0 +1,116 @@
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Mahjong.View.Editor
+{
+    internal static class TableScene
+    {
+        private const float FeltSmoothness = 0.05f;
+        private const float WoodSmoothness = 0.4f;
+        private const float LightStrength = 1.15f;
+        private const float ShadowStrength = 0.55f;
+
+        private static readonly Color Felt = new Color(0.10f, 0.36f, 0.25f);
+        private static readonly Color CenterFelt = new Color(0.06f, 0.24f, 0.17f);
+        private static readonly Color Wood = new Color(0.42f, 0.24f, 0.13f);
+        private static readonly Color Room = new Color(0.09f, 0.12f, 0.17f);
+        private static readonly Color Daylight = new Color(1f, 0.96f, 0.89f);
+        private static readonly Color Ambient = new Color(0.52f, 0.55f, 0.60f);
+        private static readonly Vector3 LightAngle = new Vector3(58, -28, 0);
+
+        private static readonly Vector3 FeltCenter = new Vector3(0, -0.25f, -1.2f);
+        private static readonly Vector3 FeltSize = new Vector3(30, 0.5f, 21);
+        private static readonly Vector3 CenterSize = new Vector3(9.6f, 0.04f, 2.8f);
+        private const float RailWidth = 0.9f;
+        private const float RailHeight = 0.9f;
+
+        public static void Create()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // Opening a scene can unload assets, so they are loaded afterwards.
+            var settings = AssetDatabase.LoadAssetAtPath<TableSettings>(ProjectPaths.TableSettings);
+            var theme = AssetDatabase.LoadAssetAtPath<TileTheme>(ProjectPaths.TileTheme);
+            var tilePrefab = AssetDatabase.LoadAssetAtPath<TileView>(ProjectPaths.TilePrefab);
+
+            RenderSettings.skybox = null;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = Ambient;
+
+            AddCamera(settings);
+            AddLight();
+            var table = AddTable(settings, theme, tilePrefab);
+            new GameObject("Table Preview").AddComponent<TablePreview>().Configure(table);
+
+            System.IO.Directory.CreateDirectory(ProjectPaths.Scenes);
+            EditorSceneManager.SaveScene(scene, ProjectPaths.GameScene);
+            AddToBuild();
+        }
+
+        private static void AddCamera(TableSettings settings)
+        {
+            var cameraObject = new GameObject("Table Camera", typeof(Camera), typeof(AudioListener), typeof(TableCamera)) { tag = "MainCamera" };
+            var camera = cameraObject.GetComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Room;
+            cameraObject.GetComponent<TableCamera>().Configure(camera, settings);
+        }
+
+        private static void AddLight()
+        {
+            var light = new GameObject("Light").AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = Daylight;
+            light.intensity = LightStrength;
+            light.shadows = LightShadows.Soft;
+            light.shadowStrength = ShadowStrength;
+            light.transform.rotation = Quaternion.Euler(LightAngle);
+        }
+
+        private static TableView AddTable(TableSettings settings, TileTheme theme, TileView tilePrefab)
+        {
+            var table = new GameObject("Table").AddComponent<TableView>();
+            var parent = table.transform;
+            var felt = AssetFactory.LoadOrCreateMaterial("Felt", Felt, FeltSmoothness);
+            var centerFelt = AssetFactory.LoadOrCreateMaterial("CenterFelt", CenterFelt, FeltSmoothness);
+            var wood = AssetFactory.LoadOrCreateMaterial("Wood", Wood, WoodSmoothness);
+
+            AddBlock("Felt", parent, FeltCenter, FeltSize, felt);
+            AddBlock("Center", parent, Vector3.zero, CenterSize, centerFelt);
+
+            var sideways = (FeltSize.x + RailWidth) / 2;
+            var lengthways = (FeltSize.z + RailWidth) / 2;
+            var longRail = new Vector3(FeltSize.x + 2 * RailWidth, RailHeight, RailWidth);
+            var shortRail = new Vector3(RailWidth, RailHeight, FeltSize.z);
+            AddBlock("Near Rail", parent, FeltCenter + Vector3.back * lengthways, longRail, wood);
+            AddBlock("Far Rail", parent, FeltCenter + Vector3.forward * lengthways, longRail, wood);
+            AddBlock("Left Rail", parent, FeltCenter + Vector3.left * sideways, shortRail, wood);
+            AddBlock("Right Rail", parent, FeltCenter + Vector3.right * sideways, shortRail, wood);
+
+            var tiles = new GameObject("Tiles").transform;
+            tiles.SetParent(parent, false);
+            table.Configure(settings, theme, tilePrefab, tiles);
+            return table;
+        }
+
+        private static void AddBlock(string name, Transform parent, Vector3 position, Vector3 size, Material material)
+        {
+            var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            block.name = name;
+            Object.DestroyImmediate(block.GetComponent<Collider>());
+            block.transform.SetParent(parent, false);
+            block.transform.localPosition = position;
+            block.transform.localScale = size;
+            block.GetComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+        private static void AddToBuild()
+        {
+            var others = EditorBuildSettings.scenes.Where(scene => scene.path != ProjectPaths.GameScene);
+            EditorBuildSettings.scenes = others.Prepend(new EditorBuildSettingsScene(ProjectPaths.GameScene, true)).ToArray();
+        }
+    }
+}

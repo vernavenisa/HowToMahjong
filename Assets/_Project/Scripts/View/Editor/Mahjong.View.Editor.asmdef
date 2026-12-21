@@ -1,0 +1,13 @@
+{
+    "name": "Mahjong.View.Editor",
+    "rootNamespace": "Mahjong.View.Editor",
+    "references": [
+        "Mahjong.View",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}

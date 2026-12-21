@@ -22,8 +22,11 @@ Assets/_Project/
     Scoring/         score results shared by every style
   Scripts/AI/      Mahjong.AI.asmdef      (noEngineReferences, references Model)
     HongKong/        hand analysis, plans and strategy for Hong Kong
-  Scripts/View/    Mahjong.View.asmdef    (references Model, Unity.InputSystem)
+  Scripts/View/    Mahjong.View.asmdef    (references Model, AI, Unity.InputSystem)
+    Table/           layout, tiles, camera
+    Editor/          Mahjong.View.Editor.asmdef, the Mahjong > Set Up Table menu
   Tests/EditMode/  Mahjong.Model.Tests.asmdef
+  Tests/ViewEditMode/  Mahjong.View.Tests.asmdef
 ```
 
 ## Rule sets
