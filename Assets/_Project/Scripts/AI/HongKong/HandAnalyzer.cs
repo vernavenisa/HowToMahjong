@@ -68,22 +68,36 @@ namespace Mahjong.AI.HongKong
 
         private IReadOnlyList<HelpfulTile> FindHelpfulTiles(PlanEstimate outline, TileCounts hand, HandSituation situation)
         {
+            var improves = FindImprovements(outline, hand, situation);
             var helpful = new List<HelpfulTile>();
             for (var index = 0; index < TileCounts.KindCount; index++)
             {
                 var copies = situation.CopiesLeft(index);
-                if (copies == 0) continue;
-
-                hand.Add(index);
-                if (TilesAway(outline.Plan, hand, situation) < outline.TilesAway)
-                {
-                    helpful.Add(new HelpfulTile(TileCounts.KindAt(index), copies));
-                }
-
-                hand.Remove(index);
+                if (improves[index] && copies > 0) helpful.Add(new HelpfulTile(TileCounts.KindAt(index), copies));
             }
 
             return helpful;
+        }
+
+        private bool[] FindImprovements(PlanEstimate outline, TileCounts hand, HandSituation situation)
+        {
+            var plan = outline.Plan;
+            if (plan.Form == HandForm.Standard)
+            {
+                return _distance.FindImprovements(
+                    hand, SetsPerHand - situation.Melds.Count, plan.Shape, plan.Suits, plan.AllowsHonors, plan.RequiredHonors,
+                    outline.TilesAway);
+            }
+
+            var improves = new bool[TileCounts.KindCount];
+            for (var index = 0; index < improves.Length; index++)
+            {
+                hand.Add(index);
+                improves[index] = TilesAway(plan, hand, situation) < outline.TilesAway;
+                hand.Remove(index);
+            }
+
+            return improves;
         }
 
         private int TilesAway(HandPlan plan, TileCounts hand, HandSituation situation)

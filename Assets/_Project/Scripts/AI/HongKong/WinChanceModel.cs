@@ -22,16 +22,22 @@ namespace Mahjong.AI.HongKong
             var chances = new double[tilesAway + 1];
             chances[tilesAway] = 1;
 
+            var steps = new double[tilesAway + 1];
+            for (var away = 1; away <= tilesAway; away++)
+            {
+                var width = away == tilesAway
+                    ? helpfulCopies
+                    : Math.Min(TypicalWidth(away), helpfulCopies * Math.Pow(WidthKeptPerStep, tilesAway - away));
+                steps[away] = StepChance(width / unseenTiles, Looks(away, needsSelfDraw));
+            }
+
             var stillPlaying = 1.0;
             var won = 0.0;
             for (var turn = 0; turn < turns; turn++)
             {
                 for (var away = 1; away <= tilesAway; away++)
                 {
-                    var width = away == tilesAway
-                        ? helpfulCopies
-                        : Math.Min(TypicalWidth(away), helpfulCopies * Math.Pow(WidthKeptPerStep, tilesAway - away));
-                    var advanced = chances[away] * StepChance(width / unseenTiles, Looks(away, needsSelfDraw));
+                    var advanced = chances[away] * steps[away];
                     chances[away] -= advanced;
                     chances[away - 1] += advanced;
                 }

@@ -23,16 +23,22 @@ namespace Mahjong.AI.HongKong
             Array.Fill(_costs, Impossible);
         }
 
-        public static SetCosts Nothing()
-        {
-            var costs = new SetCosts();
-            costs[0, 0] = 0;
-            return costs;
-        }
+        public static SetCosts Nothing { get; } = CreateNothing();
 
         public void Lower(int sets, int pairs, int cost)
         {
             if (cost < this[sets, pairs]) this[sets, pairs] = cost;
+        }
+
+        public int CombinedCost(SetCosts other, int sets)
+        {
+            var lowest = Impossible;
+            for (var own = 0; own <= sets; own++)
+            {
+                lowest = Math.Min(lowest, Math.Min(this[own, 1] + other[sets - own, 0], this[own, 0] + other[sets - own, 1]));
+            }
+
+            return lowest;
         }
 
         public SetCosts CombinedWith(SetCosts other)
@@ -48,6 +54,13 @@ namespace Mahjong.AI.HongKong
             }
 
             return combined;
+        }
+
+        private static SetCosts CreateNothing()
+        {
+            var costs = new SetCosts();
+            costs[0, 0] = 0;
+            return costs;
         }
 
         private void AddOnTop(SetCosts other, int sets, int pairs, int cost)
