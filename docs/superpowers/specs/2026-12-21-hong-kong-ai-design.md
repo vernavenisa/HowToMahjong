@@ -1,6 +1,6 @@
 # Hong Kong AI design
 
-Status: draft for review
+Status: approved 2026-12-21
 Date: 2026-12-21
 Builds on: `2026-12-21-game-architecture-design.md`, step 4
 
