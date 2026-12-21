@@ -21,31 +21,32 @@ namespace Mahjong.View
             _measurements = measurements;
         }
 
-        public IReadOnlyList<TileSlot> Hand(int place, int tiles, bool hasDrawn, IReadOnlyList<int> meldSizes)
+        public IReadOnlyList<TileSlot> Hand(int place, PlayerTiles tiles)
         {
             var line = LineFor(place);
             var pose = place == 0 ? TilePose.Leaning : TilePose.Standing;
+            var width = HandWidth(line, tiles) + (line.MeldsInFront ? 0 : MeldsWidth(line, tiles));
             var step = Step(line.HandScale);
-            var start = LineStart(line, tiles, hasDrawn, meldSizes) + step / 2;
+            var start = (step - width) / 2;
 
-            return Enumerable.Range(0, tiles)
-                .Select(index => start + index * step + (hasDrawn && index == tiles - 1 ? DrawnGap(line) : 0))
+            return Enumerable.Range(0, tiles.HandCount)
+                .Select(index => start + index * step + (tiles.HasDrawn && index == tiles.HandCount - 1 ? DrawnGap(line) : 0))
                 .Select(across => Slot(place, across, line.Distance, pose, line.HandScale, line.DepthShift))
                 .ToArray();
         }
 
-        public IReadOnlyList<TileSlot> Meld(int place, int handTiles, bool hasDrawn, IReadOnlyList<int> meldSizes, int meld)
+        public IReadOnlyList<TileSlot> Meld(int place, PlayerTiles tiles, int meld)
         {
             var line = LineFor(place);
             var step = Step(line.MeldScale);
-            var start = LineStart(line, handTiles, hasDrawn, meldSizes)
-                + HandWidth(line, handTiles, hasDrawn)
-                + meldSizes.Take(meld).Sum(size => size * step)
-                + (meld + 1) * _measurements.MeldGap
+            var start = MeldsStart(line, tiles)
+                + tiles.MeldSizes.Take(meld).Sum(size => size * step)
+                + meld * _measurements.MeldGap
                 + step / 2;
+            var distance = line.MeldsInFront ? line.BonusDistance : line.Distance;
 
-            return Enumerable.Range(0, meldSizes[meld])
-                .Select(index => Slot(place, start + index * step, line.Distance, TilePose.FaceUp, line.MeldScale, line.DepthShift))
+            return Enumerable.Range(0, tiles.MeldSizes[meld])
+                .Select(index => Slot(place, start + index * step, distance, TilePose.FaceUp, line.MeldScale, line.DepthShift))
                 .ToArray();
         }
 
@@ -67,25 +68,33 @@ namespace Mahjong.View
                 .ToArray();
         }
 
-        public IReadOnlyList<TileSlot> Bonus(int place, int count)
+        public IReadOnlyList<TileSlot> Bonus(int place, PlayerTiles tiles)
         {
             var line = LineFor(place);
             var step = Step(line.BonusScale);
-            var start = (step - line.Width) / 2;
+            var rowStart = line.MeldsInFront ? MeldsStart(line, tiles) + MeldsWidth(line, tiles) : -line.Width / 2;
 
-            return Enumerable.Range(0, count)
-                .Select(index => Slot(place, start + index * step, line.BonusDistance, TilePose.FaceUp, line.BonusScale, line.DepthShift))
+            return Enumerable.Range(0, tiles.BonusCount)
+                .Select(index => rowStart + (index + 0.5f) * step)
+                .Select(across => Slot(place, across, line.BonusDistance, TilePose.FaceUp, line.BonusScale, line.DepthShift))
                 .ToArray();
         }
 
-        private float LineStart(HandLine line, int handTiles, bool hasDrawn, IReadOnlyList<int> meldSizes)
+        // Sets in front share a centered row with the flowers. Otherwise they follow the hand.
+        private float MeldsStart(HandLine line, PlayerTiles tiles)
         {
-            var melds = meldSizes.Sum() * Step(line.MeldScale) + meldSizes.Count * _measurements.MeldGap;
-            return -(HandWidth(line, handTiles, hasDrawn) + melds) / 2;
+            var melds = MeldsWidth(line, tiles);
+            if (line.MeldsInFront) return -(melds + tiles.BonusCount * Step(line.BonusScale)) / 2;
+
+            var hand = HandWidth(line, tiles);
+            return -(hand + melds) / 2 + hand + _measurements.MeldGap;
         }
 
-        private float HandWidth(HandLine line, int tiles, bool hasDrawn) =>
-            tiles * Step(line.HandScale) + (hasDrawn ? DrawnGap(line) : 0);
+        private float MeldsWidth(HandLine line, PlayerTiles tiles) =>
+            tiles.MeldSizes.Sum() * Step(line.MeldScale) + tiles.MeldSizes.Count * _measurements.MeldGap;
+
+        private float HandWidth(HandLine line, PlayerTiles tiles) =>
+            tiles.HandCount * Step(line.HandScale) + (tiles.HasDrawn ? DrawnGap(line) : 0);
 
         private float DrawnGap(HandLine line) => _measurements.DrawnTileGap * line.HandScale;
 

@@ -51,6 +51,22 @@ namespace Mahjong.View.Tests
         }
 
         [Test]
+        public void RealHandsNeverOverlap()
+        {
+            foreach (var engine in PlayedHands(100))
+            {
+                var slots = Arrangement.For(engine.GetView(Viewer)).Select(tile => tile.Slot).ToArray();
+                for (var first = 0; first < slots.Length; first++)
+                {
+                    for (var second = first + 1; second < slots.Length; second++)
+                    {
+                        Assert.IsFalse(TableLayoutTests.Overlap(slots[first], slots[second]), $"{slots[first]} overlaps {slots[second]}");
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void NextPlayerInTurnSitsOnTheRight()
         {
             var engine = PlayUntil(state => state.GetView(Viewer).Players[Viewer + 1].Discards.Count > 0);

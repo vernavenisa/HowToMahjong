@@ -33,21 +33,22 @@ namespace Mahjong.View
             var place = (seat - view.Seat + view.Players.Count) % view.Players.Count;
             var isViewer = seat == view.Seat;
             var hasDrawn = isViewer && view.Drawn.HasValue;
-            var meldSizes = player.Melds.Select(meld => meld.Size).ToArray();
+            var tiles = new PlayerTiles(
+                player.ConcealedCount, hasDrawn, player.Melds.Select(meld => meld.Size).ToArray(), player.Bonus.Count);
 
-            var hand = _layout.Hand(place, player.ConcealedCount, hasDrawn, meldSizes);
+            var hand = _layout.Hand(place, tiles);
             var ownTiles = isViewer ? SortHand(view.Hand, view.Drawn) : null;
             for (var index = 0; index < hand.Count; index++) placed.Add(new PlacedTile(hand[index], ownTiles?[index]));
 
             for (var index = 0; index < player.Melds.Count; index++)
             {
                 var meld = player.Melds[index];
-                var slots = _layout.Meld(place, player.ConcealedCount, hasDrawn, meldSizes, index);
+                var slots = _layout.Meld(place, tiles, index);
                 placed.AddRange(slots.Select((slot, tile) => PlaceMeldTile(meld, slot, tile)));
             }
 
             Pair(placed, _layout.Discards(place, player.Discards.Count), player.Discards);
-            Pair(placed, _layout.Bonus(place, player.Bonus.Count), player.Bonus);
+            Pair(placed, _layout.Bonus(place, tiles), player.Bonus);
         }
 
         // The owner of a face-down kong sees its middle tiles.

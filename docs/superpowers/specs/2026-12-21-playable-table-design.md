@@ -47,8 +47,8 @@ The tool only creates what is missing. It never overwrites something that has be
 
 | Area | Contents |
 |---|---|
-| Bottom edge | The player's hand, large and facing the camera, with exposed sets to its right |
-| Center | Four discard areas in rows of six, around a panel with the round wind and tiles left |
+| Bottom edge | The player's hand, large and facing the camera, with exposed sets and flowers in a row just in front of it |
+| Center | Four discard areas in rows of ten, around a panel with the round wind and tiles left |
 | Left, right and far edges | Opponents' standing tiles, their exposed sets, and flowers |
 | Beside each player | Name, seat wind, score and a dealer marker |
 | Lower right, above the hand | Action buttons, only when there is a choice |
