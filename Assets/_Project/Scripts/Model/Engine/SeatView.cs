@@ -22,7 +22,7 @@ namespace Mahjong.Model
             Hand = state.Seats[seat].Concealed.ToArray();
             Drawn = state.Seats[seat].Drawn;
             Offered = state.Offered;
-            Players = state.Seats.Select(player => new PlayerView(player)).ToArray();
+            Players = state.Seats.Select((player, index) => new PlayerView(player, index == seat)).ToArray();
             WallRemaining = state.Wall.Remaining;
             DealerSeat = state.DealerSeat;
             RoundWind = state.RoundWind;

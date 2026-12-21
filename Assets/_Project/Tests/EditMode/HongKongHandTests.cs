@@ -146,6 +146,35 @@ namespace Mahjong.Model.Tests
         }
 
         [Test]
+        public void ConcealedKongIsFaceDownForOtherSeats()
+        {
+            var game = Play(new[] { JunkWithoutOnes, FourOnes, JunkWithoutOnes, JunkWithoutOnes }, "9b 9b", "5d");
+            game.Discard(0, "9b");
+
+            game.Engine.Submit(new DeclareKongAction(1, TileNotation.Kind("1d")));
+
+            AssertFaceDown(game.Player(1).Melds.Single());
+            AssertFaceDown(game.Events.OfType<MeldMadeEvent>().Single().Meld);
+            Assert.AreEqual(TileNotation.Kind("1d"), game.Engine.GetView(1).Players[1].Melds.Single().Kind);
+        }
+
+        [Test]
+        public void WinnerRevealsConcealedKong()
+        {
+            var hands = new[] { JunkWithoutOnes, "1111d 2222d 234b 88c", JunkWithoutOnes, JunkWithoutOnes };
+            var game = Play(hands, "9b 3b", "4b 5b");
+            game.Discard(0, "9b");
+            game.Engine.Submit(new DeclareKongAction(1, TileNotation.Kind("1d")));
+            game.Engine.Submit(new DeclareKongAction(1, TileNotation.Kind("2d")));
+
+            game.Win(1);
+
+            var melds = game.Events.OfType<HandWonEvent>().Single().Melds;
+            CollectionAssert.AreEqual(TileNotation.Kinds("1d 2d"), melds.Select(meld => meld.Kind.Value));
+            Assert.IsTrue(melds.All(meld => meld.Tiles.Count == 4));
+        }
+
+        [Test]
         public void ClaimedKongDrawsReplacement()
         {
             var game = Play(new[] { Junk, Junk, "555d 258b 369c ESWN", Junk }, "5d", "9b");
@@ -265,6 +294,13 @@ namespace Mahjong.Model.Tests
             game.Win(3);
 
             Assert.IsFalse(game.Awarded(HongKongPatterns.EarthlyHand));
+        }
+
+        private static void AssertFaceDown(Meld meld)
+        {
+            Assert.AreEqual(4, meld.Size);
+            Assert.IsNull(meld.Kind);
+            Assert.IsEmpty(meld.Tiles);
         }
 
         private static Game OfferFiveDotsToTwoReadyHands(HongKongOptions options) =>

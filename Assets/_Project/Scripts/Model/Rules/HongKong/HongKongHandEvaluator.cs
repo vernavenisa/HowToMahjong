@@ -48,7 +48,7 @@ namespace Mahjong.Model.HongKong
         private static void AddStandardReadings(
             List<HandReading> readings, Dictionary<TileKind, int> counts, IReadOnlyList<Meld> melds, IReadOnlyList<TileKind> kinds)
         {
-            var sets = melds.Select(meld => new ReadingSet(meld.Type, meld.Kind, meld.Tiles.Count, meld.IsExposed)).ToList();
+            var sets = melds.Select(meld => new ReadingSet(meld.Type, meld.Kind.Value, meld.Size, meld.IsExposed)).ToList();
 
             foreach (var pair in counts.Where(entry => entry.Value >= PairSize).Select(entry => entry.Key).ToArray())
             {

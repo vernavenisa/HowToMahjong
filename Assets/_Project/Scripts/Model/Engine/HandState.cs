@@ -109,7 +109,7 @@ namespace Mahjong.Model
             _winners.Add(seat);
             for (var index = 0; index < _payments.Length; index++) _payments[index] += payments[index];
             Seats[seat].IsActive = false;
-            Raise(new HandWonEvent(seat, winningTile, Seats[seat].Concealed, score, payments));
+            Raise(new HandWonEvent(seat, winningTile, Seats[seat].Concealed, Seats[seat].Melds, score, payments));
         }
     }
 }

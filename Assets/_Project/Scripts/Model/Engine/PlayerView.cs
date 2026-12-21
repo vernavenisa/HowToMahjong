@@ -11,10 +11,10 @@ namespace Mahjong.Model
         public IReadOnlyList<Tile> Discards { get; }
         public bool IsActive { get; }
 
-        internal PlayerView(SeatState seat)
+        internal PlayerView(SeatState seat, bool isOwner)
         {
             ConcealedCount = seat.Concealed.Count;
-            Melds = seat.Melds.ToArray();
+            Melds = seat.Melds.Select(meld => meld.ViewedBy(isOwner)).ToArray();
             Bonus = seat.Bonus.ToArray();
             Discards = seat.Discards.ToArray();
             IsActive = seat.IsActive;

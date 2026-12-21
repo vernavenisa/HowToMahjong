@@ -101,6 +101,7 @@ namespace Mahjong.Model.Tests
             engine.Subscribe(viewer, gameEvent =>
             {
                 if (gameEvent is TileDrawnEvent drawn) Assert.AreEqual(drawn.Seat == viewer, drawn.Tile.HasValue);
+                if (gameEvent is MeldMadeEvent made) Assert.AreEqual(made.Meld.IsExposed || made.Seat == viewer, made.Meld.Tiles.Count > 0);
                 if (gameEvent is TilesDealtEvent dealt) Assert.AreEqual(dealt.Seat == viewer, dealt.Tiles.Count > 0);
             });
         }

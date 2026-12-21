@@ -23,7 +23,7 @@ namespace Mahjong.Model.HongKong
 
         public IPhase Resolve(HandState state, IReadOnlyList<PlayerAction> actions)
         {
-            var kong = new Meld(_pung.Type, _pung.Kind, _pung.Tiles.Append(_tile).ToArray(), _pung.IsExposed, _pung.ClaimedFrom);
+            var kong = new Meld(_pung.Type, _tile.Kind, _pung.Tiles.Append(_tile).ToArray(), _pung.IsExposed, _pung.ClaimedFrom);
             state.Seats[_seat].Concealed.Remove(_tile);
             state.UpgradeMeld(_seat, _pung, kong);
             state.RuleState<HongKongRuleState>().RecordKong(state);

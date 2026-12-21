@@ -135,7 +135,7 @@ Tables vary, so each value below is an option. These defaults follow the points 
 | Self-draw win | Each opponent pays half the amount |
 | Several winners on one discard | All are paid (my call) |
 | Co-winners under shared payment | Winners never pay each other (my call) |
-| Concealed kongs | Shown to everyone (my call) |
+| Concealed kongs | Face down for other players until their owner wins |
 | Dealer after a dealer win or a draw | Stays dealer (my call; league rules differ) |
 | Match length | Four wind rounds, with a one-round option (my call) |
 | Dead wall | None; replacements come from the back of the wall |

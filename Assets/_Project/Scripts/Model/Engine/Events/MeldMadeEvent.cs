@@ -10,5 +10,7 @@ namespace Mahjong.Model
             Seat = seat;
             Meld = meld;
         }
+
+        public override GameEvent ViewedBy(int seat) => new MeldMadeEvent(Seat, Meld.ViewedBy(seat == Seat));
     }
 }

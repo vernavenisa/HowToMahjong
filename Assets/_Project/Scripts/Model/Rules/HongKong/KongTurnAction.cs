@@ -34,13 +34,13 @@ namespace Mahjong.Model.HongKong
             }
 
             foreach (var tile in tiles) player.Concealed.Remove(tile);
-            state.AddMeld(action.Seat, new Meld(MeldType.Group, kind, tiles, false, null));
+            state.AddMeld(action.Seat, new Meld(MeldType.Group, kind, tiles, false, null, true));
             state.RuleState<HongKongRuleState>().RecordKong(state);
             return flow.Draw(action.Seat, DrawSource.Back);
         }
 
         private static Meld FindPung(SeatState player, TileKind kind) =>
             player.Melds.FirstOrDefault(meld =>
-                meld.Type == MeldType.Group && meld.Kind == kind && meld.Tiles.Count == HongKongHandEvaluator.SetSize);
+                meld.Type == MeldType.Group && meld.Kind == kind && meld.Size == HongKongHandEvaluator.SetSize);
     }
 }
