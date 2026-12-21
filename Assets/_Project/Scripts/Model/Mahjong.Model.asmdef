@@ -1,0 +1,7 @@
+{
+    "name": "Mahjong.Model",
+    "rootNamespace": "Mahjong.Model",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

@@ -1,0 +1,9 @@
+{
+    "name": "Mahjong.View",
+    "rootNamespace": "Mahjong.View",
+    "references": [
+        "Mahjong.Model",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}
