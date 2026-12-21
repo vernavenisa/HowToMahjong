@@ -5,11 +5,11 @@ namespace Mahjong.AI.HongKong
     internal static class WinChanceModel
     {
         private const double PlayersSharingWall = 4;
-        private const double LooksPerTurn = 1.15;
+        private const double LooksPerTurn = 1.4;
         private const double LooksPerTurnWhenReady = 4;
         private const double LooksPerTurnBySelfDraw = 1;
         private const double ChanceHandContinues = 0.92;
-        private const double WidthKeptPerStep = 0.8;
+        private const double WidthKeptPerStep = 0.7;
 
         // Typical copies of helpful tiles when one, two, three... tiles away.
         private static readonly double[] TypicalWidths = { 5, 12, 20, 30, 38, 44 };
