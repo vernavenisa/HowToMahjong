@@ -8,21 +8,13 @@ namespace Mahjong.View
     public sealed class TileStrip
     {
         public float TileWidth { get; }
-        public IReadOnlyList<float> Lefts { get; }
+        public IReadOnlyList<float> GroupLefts { get; }
 
-        public TileStrip(IEnumerable<int> groupSizes, float width, float largestTile, float gap)
+        public TileStrip(IReadOnlyList<int> groupSizes, float width, float largestTile, float gap)
         {
-            var sizes = groupSizes.Where(size => size > 0).ToArray();
-            var length = sizes.Sum() + gap * Mathf.Max(0, sizes.Length - 1);
+            var length = groupSizes.Sum() + gap * Mathf.Max(0, groupSizes.Count - 1);
             TileWidth = length > 0 ? Mathf.Min(largestTile, width / length) : largestTile;
-
-            var lefts = new List<float>();
-            for (var group = 0; group < sizes.Length; group++)
-            {
-                for (var tile = 0; tile < sizes[group]; tile++) lefts.Add((lefts.Count + gap * group) * TileWidth);
-            }
-
-            Lefts = lefts;
+            GroupLefts = groupSizes.Select((_, index) => (groupSizes.Take(index).Sum() + gap * index) * TileWidth).ToArray();
         }
     }
 }

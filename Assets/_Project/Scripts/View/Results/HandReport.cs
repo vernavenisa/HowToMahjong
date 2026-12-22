@@ -9,7 +9,7 @@ namespace Mahjong.View
     public sealed class HandReport
     {
         public string Title { get; private set; }
-        public IReadOnlyList<IReadOnlyList<TileKind>> Tiles { get; private set; } = Array.Empty<IReadOnlyList<TileKind>>();
+        public WinningHand Hand { get; private set; } = WinningHand.Empty;
         public IReadOnlyList<string[]> Patterns { get; private set; } = Array.Empty<string[]>();
         public string Total { get; private set; } = string.Empty;
         public string Note { get; private set; } = string.Empty;
@@ -26,26 +26,14 @@ namespace Mahjong.View
             new HandReport
             {
                 Title = GameText.WinTitle(names[win.Seat]),
-                Tiles = TilesOf(win, bonus),
+                Hand = WinningHand.From(win, bonus),
                 Patterns = win.Score.Awarded
                     .Select(pattern => new[] { guide.NameOf(pattern.Id), guide.MeaningOf(pattern.Id), pattern.Value.ToString() })
                     .ToArray(),
-                Total = GameText.Faan(win.Score.Total),
+                Total = GameText.Total(win.Score.Total),
                 Note = NoteOn(win.Score, guide, minimumFaan),
                 Payment = PaymentFor(win, names)
             };
-
-        private static IReadOnlyList<IReadOnlyList<TileKind>> TilesOf(HandWonEvent win, IReadOnlyList<Tile> bonus)
-        {
-            var hand = win.Hand.Where(tile => tile != win.WinningTile).Select(tile => tile.Kind).OrderBy(TileFaces.IndexOf);
-            return win.Melds
-                .Select(meld => meld.Tiles.Select(tile => tile.Kind))
-                .Prepend(bonus.Select(tile => tile.Kind))
-                .Append(hand)
-                .Append(new[] { win.WinningTile.Kind })
-                .Select(kinds => (IReadOnlyList<TileKind>)kinds.ToArray())
-                .ToArray();
-        }
 
         private static string NoteOn(ScoreResult score, PatternGuide guide, int minimumFaan)
         {

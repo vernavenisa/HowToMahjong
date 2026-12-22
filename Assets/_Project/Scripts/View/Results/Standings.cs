@@ -7,11 +7,9 @@ namespace Mahjong.View
     public static class Standings
     {
         private static readonly string[] Places = { "1st", "2nd", "3rd", "4th" };
-        private static readonly string[] HandHeadings = { string.Empty, "Hand", "Score" };
 
         public static IReadOnlyList<string[]> AfterHand(IReadOnlyList<string> names, IReadOnlyList<int> changes, IReadOnlyList<int> scores) =>
             names.Select((name, seat) => new[] { name, GameText.Signed(changes[seat]), scores[seat].ToString() })
-                .Prepend(HandHeadings)
                 .ToArray();
 
         public static IReadOnlyList<string[]> Final(IReadOnlyList<string> names, IReadOnlyList<int> scores) =>

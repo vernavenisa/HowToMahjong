@@ -16,21 +16,24 @@ namespace Mahjong.View.Editor
         private const float SectionGap = 6;
         private const float TitleHeight = 32;
         private const float TileHeight = 44;
-        private const float SideWidth = 190;
+        private const float LabelHeight = 18;
+        private const float SideWidth = 200;
 
         private static readonly Vector2 HandCard = new Vector2(720, 350);
         private static readonly Vector2 MatchCard = new Vector2(360, 250);
-        private static readonly Color CardColor = new Color(0.07f, 0.11f, 0.16f, 0.97f);
-        private static readonly Color ShadeColor = new Color(0, 0, 0, 0.45f);
+        private static readonly Color CardColor = new Color(0.07f, 0.11f, 0.16f);
+        private static readonly Color ShadeColor = new Color(0, 0, 0, 0.6f);
 
-        private static readonly float[] PatternColumns = { 134, Flexible, 24 };
-        private static readonly float[] ScoreColumns = { Flexible, 50, 56 };
+        private static readonly float[] PatternColumns = { 130, Flexible, 36 };
+        private static readonly float[] ScoreColumns = { Flexible, 68, 52 };
         private static readonly float[] StandingColumns = { 60, Flexible, 70 };
+        private static readonly string[] PatternHeadings = { "Pattern", "What it means", "Faan" };
+        private static readonly string[] ScoreHeadings = { "Points", "This hand", "Score" };
 
         public static HandSummary AddHandSummary(Transform parent, TileTheme theme)
         {
             const float tilesTop = Margin + TitleHeight;
-            const float bodyTop = tilesTop + TileHeight + Margin / 2;
+            const float bodyTop = tilesTop + TileHeight + LabelHeight + Margin / 2;
             var innerWidth = HandCard.x - 2 * Margin;
             var bodyHeight = HandCard.y - bodyTop - Margin;
 
@@ -39,12 +42,12 @@ namespace Mahjong.View.Editor
             var tiles = AddTiles(card, theme, new Vector2(Margin, -tilesTop), new Vector2(innerWidth, TileHeight));
 
             var scoring = AddColumn("Scoring", card, new Vector2(Margin, -bodyTop), new Vector2(innerWidth - SideWidth - Margin, bodyHeight));
-            var patterns = AddTable("Patterns", scoring, PatternColumns, BodySize);
+            var patterns = AddTable("Patterns", scoring, PatternColumns, BodySize, PatternHeadings);
             var total = AddText("Total", scoring, BodySize + 2, TextAlignmentOptions.Right, ButtonColor);
             var note = AddText("Note", scoring, SmallSize, TextAlignmentOptions.TopLeft, Paper);
 
-            var payments = AddColumn("Payments", card, new Vector2(HandCard.x - Margin - SideWidth, -bodyTop), new Vector2(SideWidth, bodyHeight));
-            var scores = AddTable("Scores", payments, ScoreColumns, BodySize);
+            var payments = AddColumn("Payments", card, new Vector2(HandCard.x - Margin - SideWidth, -bodyTop), new Vector2(SideWidth, bodyHeight - ButtonSize.y));
+            var scores = AddTable("Scores", payments, ScoreColumns, BodySize, ScoreHeadings);
             var payment = AddText("Payment", payments, SmallSize, TextAlignmentOptions.TopLeft, Paper);
 
             var button = AddButton("Continue", card);
@@ -101,8 +104,15 @@ namespace Mahjong.View.Editor
             tile.raycastTarget = false;
             Place(tile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, Vector2.zero);
 
+            var label = AddText("Label", area, SmallSize, TextAlignmentOptions.Center, Paper);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.zero;
+            label.rectTransform.pivot = new Vector2(0.5f, 1);
+            label.rectTransform.sizeDelta = new Vector2(0, LabelHeight);
+
             var row = area.gameObject.AddComponent<TileRow>();
-            row.Configure(theme, tile);
+            row.Configure(theme, tile, label);
             return row;
         }
 
@@ -114,22 +124,31 @@ namespace Mahjong.View.Editor
             return column;
         }
 
-        // Columns have a fixed width, except one that takes the space left. Those after it hold numbers, so they align right.
-        private static TextTable AddTable(string name, Transform parent, float[] widths, float textSize)
+        private static TextTable AddTable(string name, Transform parent, float[] widths, float textSize, string[] headings = null)
         {
             var area = AddRect(name, parent);
             Stack(area, RowGap);
+            if (headings != null) AddRow("Headings", area, widths, textSize, ButtonColor).Show(headings);
 
-            var rowArea = AddRect("Row", area);
-            var layout = rowArea.gameObject.AddComponent<HorizontalLayoutGroup>();
+            var table = area.gameObject.AddComponent<TextTable>();
+            table.Configure(AddRow("Row", area, widths, textSize, Paper));
+            return table;
+        }
+
+        // Columns have a fixed width, except one that takes the space left. Those after it hold numbers, so they align right.
+        private static TextRow AddRow(string name, Transform parent, float[] widths, float textSize, Color color)
+        {
+            var area = AddRect(name, parent);
+            var layout = area.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
 
             var lastText = Array.IndexOf(widths, Flexible);
             var cells = widths.Select((width, column) =>
             {
-                var cell = AddText($"Cell {column + 1}", rowArea, textSize, column > lastText ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft, Paper);
+                var cell = AddText($"Cell {column + 1}", area, textSize, column > lastText ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft, color);
                 var size = cell.gameObject.AddComponent<LayoutElement>();
                 size.minWidth = width;
                 size.preferredWidth = width;
@@ -137,11 +156,9 @@ namespace Mahjong.View.Editor
                 return (TMP_Text)cell;
             }).ToArray();
 
-            var row = rowArea.gameObject.AddComponent<TextRow>();
+            var row = area.gameObject.AddComponent<TextRow>();
             row.Configure(cells);
-            var table = area.gameObject.AddComponent<TextTable>();
-            table.Configure(row);
-            return table;
+            return row;
         }
 
         private static void Stack(RectTransform area, float gap)

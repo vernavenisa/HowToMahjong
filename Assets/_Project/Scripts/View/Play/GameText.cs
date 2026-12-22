@@ -10,6 +10,8 @@ namespace Mahjong.View
         public const string Kong = "Kong";
         public const string Pung = "Pung";
         public const string Chow = "Chow";
+        public const string Pair = "Pair";
+        public const string Flowers = "Flowers";
         public const string Pass = "Pass";
         public const string Flower = "Flower";
         public const string You = "You";
@@ -39,10 +41,13 @@ namespace Mahjong.View
             }
         }
 
-        public static string NameOf(Meld meld)
+        public static string NameOf(Meld meld) => NameOf(meld.Type, meld.Size);
+        public static string NameOf(ReadingSet set) => NameOf(set.Type, set.Size);
+
+        private static string NameOf(MeldType type, int size)
         {
-            if (meld.Type == MeldType.Sequence) return Chow;
-            return meld.Size == MeldSizes.Kong ? Kong : Pung;
+            if (type == MeldType.Sequence) return Chow;
+            return size == MeldSizes.Kong ? Kong : Pung;
         }
 
         public static string RoundOf(Wind wind) => $"{wind} round";
@@ -52,6 +57,7 @@ namespace Mahjong.View
             $"{player} calls {call.ToLowerInvariant()} with {(discarder == You ? "your" : $"{discarder}'s")} {NameOf(kind)}.";
         public static string TookPriority(string player, string call) => $"{player}'s {call.ToLowerInvariant()} comes before your claim.";
         public static string Faan(int faan) => $"{faan} faan";
+        public static string Total(int faan) => $"Total: {Faan(faan)}";
         public static string Signed(int points) => points > 0 ? $"+{points}" : points.ToString();
 
         public static string WinTitle(string winner) => winner == You ? "You win!" : $"{winner} wins";

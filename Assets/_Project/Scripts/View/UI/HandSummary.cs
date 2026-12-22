@@ -35,7 +35,7 @@ namespace Mahjong.View
         {
             gameObject.SetActive(true);
             _title.text = report.Title;
-            _tiles.Show(report.Tiles, showLabels);
+            _tiles.Show(report.Hand, showLabels);
             _patterns.Show(report.Patterns);
             _total.text = report.Total;
             _total.gameObject.SetActive(report.Total.Length > 0);

@@ -12,8 +12,8 @@ namespace Mahjong.View.Tests
         {
             var rows = Standings.AfterHand(Names, new[] { -8, 24, -8, -8 }, new[] { 10, 24, -30, -4 });
 
-            CollectionAssert.AreEqual(new[] { "You", "-8", "10" }, rows[1]);
-            CollectionAssert.AreEqual(new[] { "Mei", "+24", "24" }, rows[2]);
+            CollectionAssert.AreEqual(new[] { "You", "-8", "10" }, rows[0]);
+            CollectionAssert.AreEqual(new[] { "Mei", "+24", "24" }, rows[1]);
         }
 
         [Test]

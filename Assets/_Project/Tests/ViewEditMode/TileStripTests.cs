@@ -13,29 +13,21 @@ namespace Mahjong.View.Tests
         [Test]
         public void ShortHandsUseTheLargestTile()
         {
-            var strip = new TileStrip(new[] { 3, 10, 1 }, Width, LargestTile, Gap);
+            var strip = new TileStrip(new[] { 3, 3, 2 }, Width, LargestTile, Gap);
 
             Assert.AreEqual(LargestTile, strip.TileWidth, Tolerance);
-            Assert.AreEqual(14, strip.Lefts.Count);
-            Assert.AreEqual(0, strip.Lefts[0], Tolerance);
-            Assert.AreEqual(LargestTile * (1 + Gap), strip.Lefts[3] - strip.Lefts[2], Tolerance);
+            Assert.AreEqual(0, strip.GroupLefts[0], Tolerance);
+            Assert.AreEqual(LargestTile * (3 + Gap), strip.GroupLefts[1], Tolerance);
+            Assert.AreEqual(LargestTile * (6 + 2 * Gap), strip.GroupLefts[2], Tolerance);
         }
 
         [Test]
         public void LongHandsShrinkToFit()
         {
-            var strip = new TileStrip(new[] { 8, 4, 4, 4, 4, 1, 1 }, Width, LargestTile, Gap);
+            var strip = new TileStrip(new[] { 4, 4, 4, 4, 2, 8 }, Width, LargestTile, Gap);
 
             Assert.Less(strip.TileWidth, LargestTile);
-            Assert.AreEqual(Width, strip.Lefts.Last() + strip.TileWidth, Tolerance);
-        }
-
-        [Test]
-        public void EmptyGroupsTakeNoRoom()
-        {
-            var strip = new TileStrip(new[] { 0, 2, 0, 1 }, Width, LargestTile, Gap);
-
-            CollectionAssert.AreEqual(new[] { 0, LargestTile, LargestTile * (2 + Gap) }, strip.Lefts);
+            Assert.AreEqual(Width, strip.GroupLefts.Last() + 8 * strip.TileWidth, Tolerance);
         }
     }
 }

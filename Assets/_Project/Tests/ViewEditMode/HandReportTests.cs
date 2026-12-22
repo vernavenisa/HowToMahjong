@@ -33,11 +33,11 @@ namespace Mahjong.View.Tests
             {
                 new ScoredPattern(HongKongPatterns.AllTriplets, 3),
                 new ScoredPattern(HongKongPatterns.SelfDraw, 1)
-            }, new SkippedPattern[0]));
+            }, new SkippedPattern[0], AnyReading));
 
             CollectionAssert.AreEqual(new[] { "All pungs", "Self-draw" }, report.Patterns.Select(row => row[0]));
             CollectionAssert.AreEqual(new[] { "3", "1" }, report.Patterns.Select(row => row.Last()));
-            Assert.AreEqual("4 faan", report.Total);
+            Assert.AreEqual("Total: 4 faan", report.Total);
             StringAssert.Contains("3 faan", report.Note);
         }
 
@@ -46,7 +46,7 @@ namespace Mahjong.View.Tests
         {
             var report = Report(new ScoreResult(4, 4,
                 new[] { new ScoredPattern(HongKongPatterns.SevenPairs, 4) },
-                new[] { new SkippedPattern(HongKongPatterns.ConcealedHand, HongKongPatterns.SevenPairs) }));
+                new[] { new SkippedPattern(HongKongPatterns.ConcealedHand, HongKongPatterns.SevenPairs) }, AnyReading));
 
             StringAssert.Contains("Concealed hand (part of Seven pairs)", report.Note);
         }
@@ -54,9 +54,9 @@ namespace Mahjong.View.Tests
         [Test]
         public void ExplainsTheLimit()
         {
-            var report = Report(new ScoreResult(10, 13, new[] { new ScoredPattern(HongKongPatterns.AllOneSuit, 13) }, new SkippedPattern[0]));
+            var report = Report(new ScoreResult(10, 13, new[] { new ScoredPattern(HongKongPatterns.AllOneSuit, 13) }, new SkippedPattern[0], AnyReading));
 
-            Assert.AreEqual("10 faan", report.Total);
+            Assert.AreEqual("Total: 10 faan", report.Total);
             StringAssert.Contains("13", report.Note);
             StringAssert.Contains("limit", report.Note);
         }
@@ -84,22 +84,6 @@ namespace Mahjong.View.Tests
         }
 
         [Test]
-        public void ShowsTheWholeHandWithTheWinningTileLast([Values] bool isSelfDrawn)
-        {
-            var winning = Dot(1, 1);
-            var hand = new List<Tile> { Dot(9, 9), Dot(3, 3) };
-            if (isSelfDrawn) hand.Insert(0, winning);
-            var meld = new Meld(MeldType.Group, new TileKind(TileCategory.Dots, 5), Enumerable.Range(20, 3).Select(id => Dot(id, 5)).ToArray(), true, 2);
-            var flower = new Tile(90, new TileKind(TileCategory.Flower, 1));
-
-            var report = HandReport.For(Win(1, winning, hand, new[] { meld }, new int[4], AnyScore), new[] { flower }, Names, Guide, Minimum);
-
-            CollectionAssert.AreEqual(new[] { 1, 3, 2, 1 }, report.Tiles.Select(group => group.Count));
-            CollectionAssert.AreEqual(new[] { 3, 9 }, report.Tiles[2].Select(kind => kind.Rank));
-            Assert.AreEqual(winning.Kind, report.Tiles.Last().Single());
-        }
-
-        [Test]
         public void EveryRealWinAddsUp()
         {
             var wins = new List<HandWonEvent>();
@@ -114,12 +98,14 @@ namespace Mahjong.View.Tests
             {
                 var report = HandReport.For(win, new Tile[0], Names, Guide, Minimum);
                 Assert.AreEqual(win.Score.UncappedTotal, report.Patterns.Sum(row => int.Parse(row.Last())));
-                Assert.AreEqual(14 + win.Melds.Count(meld => meld.Size == 4), report.Tiles.Sum(group => group.Count));
                 StringAssert.DoesNotContain("hk.", report.Note);
             }
         }
 
-        private static readonly ScoreResult AnyScore = new ScoreResult(3, 3, new[] { new ScoredPattern(HongKongPatterns.AllTriplets, 3) }, new SkippedPattern[0]);
+        private static readonly HandReading AnyReading = new HandReading(
+            HandForm.ThirteenOrphans, new ReadingSet[0], null, new[] { new TileKind(TileCategory.Dots, 1), new TileKind(TileCategory.Dots, 2) });
+
+        private static readonly ScoreResult AnyScore = new ScoreResult(3, 3, new[] { new ScoredPattern(HongKongPatterns.AllTriplets, 3) }, new SkippedPattern[0], AnyReading);
 
         private static HandReport Report(ScoreResult score) =>
             HandReport.For(Win(1, Dot(1, 1), new Tile[0], new Meld[0], new int[4], score), new Tile[0], Names, Guide, Minimum);
