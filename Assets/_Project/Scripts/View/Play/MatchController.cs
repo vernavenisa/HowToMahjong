@@ -219,7 +219,7 @@ namespace Mahjong.View
         private void ShowCall(GameEvent gameEvent, int caller)
         {
             foreach (var panel in _panels) panel.HideCall();
-            if (gameEvent is TileDiscardedEvent discarded) _human.ShowMessage(GameText.Discarded(_names[discarded.Seat], discarded.Tile.Kind));
+            if (gameEvent is TileDiscardedEvent) _human.ShowMessage(string.Empty);
             if (caller == NoSeat) return;
 
             ShowPlaying(caller);

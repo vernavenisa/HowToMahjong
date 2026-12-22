@@ -41,7 +41,7 @@ namespace Mahjong.View.Tests
             var tile = new TileKind(TileCategory.Dots, 5);
 
             Assert.AreEqual("You call pung with Mei's 5 of dots.", GameText.Called(GameText.You, "Pung", "Mei", tile));
-            Assert.AreEqual("Mei discarded the 5 of dots.", GameText.Discarded("Mei", tile));
+            Assert.AreEqual("Pung!", GameText.Shouted(GameText.Pung));
             Assert.AreEqual("Kai is the dealer and goes first.", GameText.DealerStarts("Kai"));
             Assert.AreEqual("You are the dealer and go first.", GameText.DealerStarts(GameText.You));
         }

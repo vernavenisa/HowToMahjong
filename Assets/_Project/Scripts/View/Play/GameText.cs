@@ -65,7 +65,7 @@ namespace Mahjong.View
             $"Claim the {NameOf(kind)}? You can call {string.Join(" or ", calls).ToLowerInvariant()}.";
         public static string Called(string player, string call, string discarder, TileKind kind) =>
             $"{player} {(player == You ? "call" : "calls")} {call.ToLowerInvariant()} with {(discarder == You ? "your" : $"{discarder}'s")} {NameOf(kind)}.";
-        public static string Discarded(string player, TileKind kind) => $"{player} discarded the {NameOf(kind)}.";
+        public static string Shouted(string call) => $"{call}!";
         public static string DealerStarts(string player) => $"{player} {(player == You ? "are" : "is")} the dealer and {(player == You ? "go" : "goes")} first.";
         public static string TookPriority(string player, string call) => $"{player}'s {call.ToLowerInvariant()} comes before your claim.";
         public static string Faan(int faan) => $"{faan} faan";

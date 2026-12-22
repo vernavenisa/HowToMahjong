@@ -35,7 +35,9 @@ A new player should always be able to find out what a word means, what their han
 
 ## The message line
 
-The user found the old line small and out of the way. It now sits in the middle of the table, between the four discard areas, and says what just happened or what the player can do. A gold border means the game is waiting for the player. The round and tiles left moved to the top left.
+The user found the old line small and out of the way. It now sits in the middle of the table, between the four discard areas, and says who called what, or what the player can do. A gold border means the game is waiting for the player. The round and tiles left moved to the top left. Ordinary discards are not announced, because that was distracting.
+
+Gold boxes are always buttons. Calls appear as ivory speech bubbles with red lettering, pointing at the player who called.
 
 ## Part 3: the faan tray
 

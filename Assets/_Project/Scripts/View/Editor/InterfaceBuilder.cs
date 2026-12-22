@@ -12,7 +12,7 @@ namespace Mahjong.View.Editor
     {
         private static readonly Vector2 PanelSize = new Vector2(124, 40);
         public static readonly Vector2 ButtonSize = new Vector2(80, 44);
-        private static readonly Vector2 CallSize = new Vector2(92, 28);
+        private static readonly Vector2 CallSize = new Vector2(104, 34);
         private const float ButtonGap = 10;
         public const float TitleSize = 24;
         public const float BodySize = 14;
@@ -23,6 +23,8 @@ namespace Mahjong.View.Editor
         public static readonly Color Ink = new Color(0.13f, 0.12f, 0.12f);
         public static readonly Color ButtonColor = new Color(0.96f, 0.80f, 0.45f);
         public static readonly Color CardColor = new Color(0.07f, 0.11f, 0.16f);
+        private static readonly Color SpeechColor = new Color(0.98f, 0.95f, 0.88f);
+        private static readonly Color SpeechInk = new Color(0.69f, 0.13f, 0.13f);
         private static readonly Color PanelColor = new Color(0.05f, 0.09f, 0.13f, 0.75f);
 
         public static DefaultControls.Resources ControlSprites => new DefaultControls.Resources
@@ -123,15 +125,38 @@ namespace Mahjong.View.Editor
 
             var (title, details) = AddTwoLines(background.transform);
 
-            var bubble = AddImage("Call", background.transform, ButtonColor, true);
-            Place(bubble.rectTransform, new Vector2(0.5f, 0.5f), callSide * (PanelSize.y + CallSize.y + ButtonGap) / 2, CallSize);
-            var call = AddText("Text", bubble.transform, ButtonTextSize, TextAlignmentOptions.Center, Ink);
-            Stretch(call.rectTransform);
-            bubble.gameObject.SetActive(false);
+            var call = AddCallBubble(background.transform, callSide);
 
             var panel = background.gameObject.AddComponent<PlayerPanel>();
             panel.Configure(background, title, details, call);
             return panel;
+        }
+
+        // Shaped like speech, so it is never mistaken for a button. The tail points at the player.
+        private static CallBubble AddCallBubble(Transform panel, Vector2 side)
+        {
+            const float tailSize = 12;
+            const float textSize = 18;
+            const float roundness = 0.5f;
+            const float quarterTurn = 45;
+
+            var bubble = AddImage("Call", panel, SpeechColor, true);
+            bubble.pixelsPerUnitMultiplier = roundness;
+            Place(bubble.rectTransform, new Vector2(0.5f, 0.5f), side * ((PanelSize.y + CallSize.y) / 2 + tailSize), CallSize);
+
+            var tail = AddImage("Tail", bubble.transform, SpeechColor, false);
+            tail.raycastTarget = false;
+            Place(tail.rectTransform, new Vector2(0.5f, 0.5f), -side * CallSize.y / 2, new Vector2(tailSize, tailSize));
+            tail.rectTransform.localRotation = Quaternion.Euler(0, 0, quarterTurn);
+
+            var text = AddText("Text", bubble.transform, textSize, TextAlignmentOptions.Center, SpeechInk);
+            text.fontStyle = FontStyles.Bold;
+            Stretch(text.rectTransform);
+
+            var call = bubble.gameObject.AddComponent<CallBubble>();
+            call.Configure(text);
+            bubble.gameObject.SetActive(false);
+            return call;
         }
 
         private static (TMP_Text Top, TMP_Text Bottom) AddTwoLines(Transform panel)
