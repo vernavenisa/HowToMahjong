@@ -11,21 +11,18 @@ namespace Mahjong.View.Editor
     internal static class InterfaceBuilder
     {
         private static readonly Vector2 PanelSize = new Vector2(124, 40);
-        private static readonly Vector2 ButtonSize = new Vector2(80, 44);
-        private static readonly Vector2 SummarySize = new Vector2(360, 250);
+        public static readonly Vector2 ButtonSize = new Vector2(80, 44);
         private static readonly Vector2 CallSize = new Vector2(92, 28);
         private const float ButtonGap = 10;
-        private const float TitleSize = 24;
-        private const float BodySize = 14;
-        private const float SmallSize = 12;
+        public const float TitleSize = 24;
+        public const float BodySize = 14;
+        public const float SmallSize = 12;
         private const float ButtonTextSize = 16;
 
-        private static readonly Color Paper = new Color(0.98f, 0.95f, 0.88f);
+        public static readonly Color Paper = new Color(0.98f, 0.95f, 0.88f);
         private static readonly Color Ink = new Color(0.13f, 0.12f, 0.12f);
-        private static readonly Color ButtonColor = new Color(0.96f, 0.80f, 0.45f);
+        public static readonly Color ButtonColor = new Color(0.96f, 0.80f, 0.45f);
         private static readonly Color PanelColor = new Color(0.05f, 0.09f, 0.13f, 0.75f);
-        private static readonly Color SummaryColor = new Color(0.07f, 0.11f, 0.16f, 0.96f);
-        private static readonly Color ShadeColor = new Color(0, 0, 0, 0.45f);
 
         public static Transform CreateCanvas()
         {
@@ -81,29 +78,6 @@ namespace Mahjong.View.Editor
             return prompt;
         }
 
-        public static HandSummary AddSummary(Transform parent)
-        {
-            var shade = AddImage("Hand Summary", parent, ShadeColor, false);
-            Stretch(shade.rectTransform);
-
-            var card = AddImage("Card", shade.transform, SummaryColor, true);
-            Place(card.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, SummarySize);
-
-            var title = AddText("Title", card.transform, TitleSize, TextAlignmentOptions.Center, Paper);
-            Place(title.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -14), new Vector2(330, 32));
-            var detail = AddText("Detail", card.transform, BodySize, TextAlignmentOptions.Center, ButtonColor);
-            Place(detail.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -50), new Vector2(330, 22));
-            var payments = AddText("Payments", card.transform, BodySize, TextAlignmentOptions.Center, Paper);
-            Place(payments.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -8), new Vector2(330, 90));
-            var button = AddButton("Continue", card.transform);
-            Place((RectTransform)button.transform, new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(150, ButtonSize.y));
-
-            var summary = shade.gameObject.AddComponent<HandSummary>();
-            summary.Configure(title, detail, payments, button);
-            shade.gameObject.SetActive(false);
-            return summary;
-        }
-
         private static PlayerPanel AddPlayerPanel(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 callSide)
         {
             var background = AddImage(name, parent, PanelColor, true);
@@ -125,7 +99,7 @@ namespace Mahjong.View.Editor
             return panel;
         }
 
-        private static ActionButton AddButton(string name, Transform parent)
+        public static ActionButton AddButton(string name, Transform parent)
         {
             var background = AddImage(name, parent, ButtonColor, true);
             background.raycastTarget = true;
@@ -145,7 +119,7 @@ namespace Mahjong.View.Editor
             return actionButton;
         }
 
-        private static Image AddImage(string name, Transform parent, Color color, bool isRounded)
+        public static Image AddImage(string name, Transform parent, Color color, bool isRounded)
         {
             const string roundedSprite = "UI/Skin/UISprite.psd";
             var image = AddRect(name, parent).gameObject.AddComponent<Image>();
@@ -159,7 +133,7 @@ namespace Mahjong.View.Editor
             return image;
         }
 
-        private static TextMeshProUGUI AddText(string name, Transform parent, float size, TextAlignmentOptions alignment, Color color)
+        public static TextMeshProUGUI AddText(string name, Transform parent, float size, TextAlignmentOptions alignment, Color color)
         {
             var text = AddRect(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
             text.fontSize = size;
@@ -169,14 +143,14 @@ namespace Mahjong.View.Editor
             return text;
         }
 
-        private static RectTransform AddRect(string name, Transform parent)
+        public static RectTransform AddRect(string name, Transform parent)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rect.SetParent(parent, false);
             return rect;
         }
 
-        private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
+        public static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
         {
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;
@@ -185,7 +159,7 @@ namespace Mahjong.View.Editor
             rect.anchoredPosition = position;
         }
 
-        private static void Stretch(RectTransform rect)
+        public static void Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;

@@ -91,6 +91,8 @@ Each action has a short pause and a movement, and claims show a label such as "P
 ## End of a hand and match
 
 - The winner's tiles turn face up, including any concealed kong.
+- The panel shows the winning hand as tiles, with the winning tile highlighted. Each pattern has a one-line meaning.
+- When several players win, each hand gets its own page.
 - A panel lists each scoring pattern and its faan, the total, and what each player pays or receives.
 - Patterns already included in another are listed separately, so the total makes sense.
 - A draw says so plainly.
@@ -155,3 +157,8 @@ Target: a steady 60 frames per second on a mid-range phone.
 ## Left to the builder
 
 Exact measurements, animation curves, colors within the wood, felt and ivory look, and class names not given here.
+
+## Known gaps to fix later
+
+- Hands with eight or more scoring patterns can crowd the results card. None appeared in about 1,800 simulated wins.
+- The shade behind the results card stops at the safe area, so notched and squarer screens show bright edges.

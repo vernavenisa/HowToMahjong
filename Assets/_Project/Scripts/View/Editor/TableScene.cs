@@ -51,26 +51,28 @@ namespace Mahjong.View.Editor
             AddCamera(settings);
             AddLight();
             var table = AddTable(settings, theme, tilePrefab);
-            AddGame(table);
+            AddGame(table, theme);
 
             System.IO.Directory.CreateDirectory(ProjectPaths.Scenes);
             EditorSceneManager.SaveScene(scene, ProjectPaths.GameScene);
             AddToBuild();
         }
 
-        private static void AddGame(TableView table)
+        private static void AddGame(TableView table, TileTheme theme)
         {
             var canvas = InterfaceBuilder.CreateCanvas();
             var panels = InterfaceBuilder.AddPlayerPanels(canvas);
             var actionBar = InterfaceBuilder.AddActionBar(canvas);
             var prompt = InterfaceBuilder.AddPrompt(canvas);
-            var summary = InterfaceBuilder.AddSummary(canvas);
+            var handSummary = ResultsBuilder.AddHandSummary(canvas, theme);
+            var matchSummary = ResultsBuilder.AddMatchSummary(canvas);
 
             var game = new GameObject("Game");
             var human = game.AddComponent<HumanPlayer>();
             human.Configure(table, actionBar, prompt);
             game.AddComponent<MatchController>().Configure(
-                PlayAssets.CreateOpponents(), PlayAssets.LoadPacing(), table, human, panels, AddCenterPanel(table.transform), summary);
+                PlayAssets.CreateOpponents(), PlayAssets.LoadPacing(), table, human, panels, AddCenterPanel(table.transform),
+                PlayAssets.LoadPatterns(), handSummary, matchSummary);
         }
 
         private static CenterPanel AddCenterPanel(Transform table)

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Mahjong.Model;
@@ -11,16 +10,22 @@ namespace Mahjong.View
         public const string Kong = "Kong";
         public const string Pung = "Pung";
         public const string Chow = "Chow";
+        public const string Pair = "Pair";
+        public const string Flowers = "Flowers";
         public const string Pass = "Pass";
         public const string Flower = "Flower";
         public const string You = "You";
         public const string Dealer = "Dealer";
         public const string NextHand = "Next hand";
-        public const string NewMatch = "New match";
+        public const string NextWinner = "Next winner";
+        public const string FinalScores = "Final scores";
+        public const string PlayAgain = "Play again";
+        public const string WonMatch = "You won the match!";
+        public const string LimitHand = "This hand is worth the limit by itself, so nothing else is added.";
         public const string YourTurn = "Your turn. Tap a tile, then tap it again to discard.";
         public const string TapAgain = "Tap again to discard, or pick another tile.";
         public const string DrawTitle = "No one won this hand";
-        public const string DrawDetail = "The wall ran out of tiles.";
+        public const string DrawDetail = "The wall ran out of tiles, so no points change hands.";
 
         private static readonly string[] Dragons = { "red dragon", "green dragon", "white dragon" };
 
@@ -37,10 +42,13 @@ namespace Mahjong.View
             }
         }
 
-        public static string NameOf(Meld meld)
+        public static string NameOf(Meld meld) => NameOf(meld.Type, meld.Size);
+        public static string NameOf(ReadingSet set) => NameOf(set.Type, set.Size);
+
+        private static string NameOf(MeldType type, int size)
         {
-            if (meld.Type == MeldType.Sequence) return Chow;
-            return meld.Size == MeldSizes.Kong ? Kong : Pung;
+            if (type == MeldType.Sequence) return Chow;
+            return size == MeldSizes.Kong ? Kong : Pung;
         }
 
         public static string RoundOf(Wind wind) => $"{wind} round";
@@ -50,12 +58,29 @@ namespace Mahjong.View
             $"{player} calls {call.ToLowerInvariant()} with {(discarder == You ? "your" : $"{discarder}'s")} {NameOf(kind)}.";
         public static string TookPriority(string player, string call) => $"{player}'s {call.ToLowerInvariant()} comes before your claim.";
         public static string Faan(int faan) => $"{faan} faan";
+        public static string Total(int faan) => $"Total: {Faan(faan)}";
         public static string Signed(int points) => points > 0 ? $"+{points}" : points.ToString();
 
-        public static string WinTitle(IReadOnlyList<string> winners) =>
-            winners.Count == 1 && winners[0] == You ? "You win!" : $"{string.Join(" and ", winners)} {(winners.Count == 1 ? "wins" : "win")}";
+        public static string WinTitle(string winner) => winner == You ? "You win!" : $"{winner} wins";
+        public static string OneOf(string title, int number, int count) => $"{title} ({number} of {count})";
+        public static string ForThisWin(string payment) => $"For this win: {payment}";
+        public static string Finished(string place) => $"You finished {place}";
+        public static string Tied(string place) => $"You tied for {place}";
 
-        public static string Payments(IReadOnlyList<string> players, IReadOnlyList<int> payments) =>
-            string.Join(Environment.NewLine, players.Select((player, seat) => $"{player}  {Signed(payments[seat])}"));
+        public static string MinimumToWin(int faan) => $"A win needs at least {Faan(faan)}.";
+        public static string OverLimit(int faan, int limit) => $"The patterns add up to {faan}, but the limit is {Faan(limit)}.";
+        public static string PartOf(string pattern, string other) => $"{pattern} (part of {other})";
+        public static string AlreadyCounted(IEnumerable<string> patterns) => $"Already counted: {string.Join(", ", patterns)}.";
+
+        public static string GaveUpWinningTile(string player, int points) =>
+            $"{player} gave up the winning tile and {Pays(player)} all {points} points.";
+
+        public static string EveryonePays(string winner, int points) =>
+            $"{winner} drew the winning tile, so everyone else pays {points} points.";
+
+        public static string EachPays(IEnumerable<(string Player, int Points)> payments) =>
+            string.Join(", ", payments.Select(payment => $"{payment.Player} {Pays(payment.Player)} {payment.Points} points")) + ".";
+
+        private static string Pays(string player) => player == You ? "pay" : "pays";
     }
 }

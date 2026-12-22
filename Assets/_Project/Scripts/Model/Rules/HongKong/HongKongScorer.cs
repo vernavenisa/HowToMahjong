@@ -27,7 +27,7 @@ namespace Mahjong.Model.HongKong
                 .ToArray();
 
             var limit = matched.Select(match => match.Pattern).FirstOrDefault(pattern => pattern.IsLimit);
-            if (limit != null) return LimitScore(limit, matched.Select(match => match.Pattern));
+            if (limit != null) return LimitScore(reading, limit, matched.Select(match => match.Pattern));
 
             var awarded = new List<ScoredPattern>();
             var skipped = new List<SkippedPattern>();
@@ -39,14 +39,16 @@ namespace Mahjong.Model.HongKong
             }
 
             var total = awarded.Sum(pattern => pattern.Value);
-            return new ScoreResult(Math.Min(total, _limitFaan), total, awarded, skipped);
+            return new ScoreResult(Math.Min(total, _limitFaan), total, awarded, skipped, reading);
         }
 
-        private ScoreResult LimitScore(PatternDefinition limit, IEnumerable<PatternDefinition> matched) =>
+        private ScoreResult LimitScore(HandReading reading, PatternDefinition limit, IEnumerable<PatternDefinition> matched) =>
             new ScoreResult(
                 _limitFaan,
                 _limitFaan,
                 new[] { new ScoredPattern(limit.Id, _limitFaan) },
-                matched.Where(pattern => pattern != limit).Select(pattern => new SkippedPattern(pattern.Id, limit.Id)).ToArray());
+                matched.Where(pattern => pattern != limit).Select(pattern => new SkippedPattern(pattern.Id, limit.Id)).ToArray(),
+                reading,
+                true);
     }
 }

@@ -29,6 +29,10 @@ namespace Mahjong.View
             _back = back;
         }
 
+        public float FaceAspect => _cellSize.x / _cellSize.y;
+
+        public Texture FaceSheet(bool showLabels) => (showLabels ? _labelledFaces : _plainFaces).mainTexture;
+
         public Material[] MaterialsFor(bool showLabels) => new[] { showLabels ? _labelledFaces : _plainFaces, _body, _back };
 
         public Rect AreaOf(int cell)

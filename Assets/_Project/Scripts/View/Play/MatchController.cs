@@ -20,6 +20,7 @@ namespace Mahjong.View
         [SerializeField, Range(1, HongKongOptions.MaximumRounds)] private int _rounds = 1;
         [SerializeField, Min(0), Tooltip("0 deals a different match every time.")] private int _seed = 0;
         [SerializeField] private PacingSettings _pacing;
+        [SerializeField, Tooltip("What each scoring pattern is called and means.")] private PatternGuideAsset _patterns;
         [SerializeField, Min(1), Tooltip("Phones run at 30 unless asked for more.")] private int _framesPerSecond = 60;
 
         [Header("Views")]
@@ -27,7 +28,8 @@ namespace Mahjong.View
         [SerializeField] private HumanPlayer _human;
         [SerializeField, Tooltip("You, right, across, left.")] private PlayerPanel[] _panels;
         [SerializeField] private CenterPanel _center;
-        [SerializeField] private HandSummary _summary;
+        [SerializeField] private HandSummary _handSummary;
+        [SerializeField] private MatchSummary _matchSummary;
 
         private readonly Queue<GameEvent> _events = new Queue<GameEvent>();
         private readonly List<HandWonEvent> _wins = new List<HandWonEvent>();
@@ -35,10 +37,12 @@ namespace Mahjong.View
         private bool _lostClaim;
         private string[] _names;
         private AiPlayer[] _players;
+        private HongKongOptions _options;
+        private PatternGuide _guide;
 
         internal void Configure(
             Opponent[] opponents, PacingSettings pacing, TableView table, HumanPlayer human,
-            PlayerPanel[] panels, CenterPanel center, HandSummary summary)
+            PlayerPanel[] panels, CenterPanel center, PatternGuideAsset patterns, HandSummary handSummary, MatchSummary matchSummary)
         {
             _opponents = opponents;
             _pacing = pacing;
@@ -46,7 +50,9 @@ namespace Mahjong.View
             _human = human;
             _panels = panels;
             _center = center;
-            _summary = summary;
+            _patterns = patterns;
+            _handSummary = handSummary;
+            _matchSummary = matchSummary;
         }
 
         private void Awake() => Application.targetFrameRate = _framesPerSecond;
@@ -70,13 +76,14 @@ namespace Mahjong.View
         private async Awaitable PlayMatch(CancellationToken cancellation)
         {
             var seed = _seed != 0 ? (ulong)_seed : (ulong)DateTime.UtcNow.Ticks;
-            var options = new HongKongOptions(rounds: _rounds);
-            var rules = HongKongRules.Create(options);
+            _options = new HongKongOptions(rounds: _rounds);
+            _guide = _patterns.ToGuide();
+            var rules = HongKongRules.Create(_options);
             var match = new Match(rules, seed);
 
             _names = _opponents.Select(opponent => opponent.Name).Prepend(GameText.You).ToArray();
             _players = _opponents
-                .Select((opponent, index) => new AiPlayer(new HongKongStrategy(options), opponent.Profile.ToProfile(), new SeededRandom(seed + (ulong)index + 1)))
+                .Select((opponent, index) => new AiPlayer(new HongKongStrategy(_options), opponent.Profile.ToProfile(), new SeededRandom(seed + (ulong)index + 1)))
                 .Prepend(null)
                 .ToArray();
 
@@ -85,20 +92,22 @@ namespace Mahjong.View
                 var position = match.Position;
                 var engine = match.CreateNextHand();
                 _state = new TableState(ViewerSeat, rules.SeatCount, rules.TileSet.CreateTiles().Count);
-                await PlayHand(engine, position, cancellation);
-                await ShowSummary(engine, match, cancellation);
+                await PlayHand(engine, position, match.Scores, cancellation);
+                await ShowResults(engine, match, cancellation);
             }
+
+            await _matchSummary.Show(Standings.TitleFor(ViewerSeat, match.Scores), Standings.Final(_names, match.Scores), cancellation);
         }
 
-        private async Awaitable PlayHand(HandEngine engine, MatchPosition position, CancellationToken cancellation)
+        private async Awaitable PlayHand(
+            HandEngine engine, MatchPosition position, IReadOnlyList<int> scores, CancellationToken cancellation)
         {
             _events.Clear();
             _wins.Clear();
             _table.Clear();
-            _summary.Hide();
             _human.ShowMessage(string.Empty);
             _center.ShowRound(position.RoundWind);
-            ShowPanels(engine.GetView(ViewerSeat));
+            ShowPanels(engine.GetView(ViewerSeat), scores);
 
             engine.Subscribe(ViewerSeat, _events.Enqueue);
             engine.Start();
@@ -223,27 +232,32 @@ namespace Mahjong.View
             _lostClaim = false;
         }
 
-        private async Awaitable ShowSummary(HandEngine engine, Match match, CancellationToken cancellation)
+        private async Awaitable ShowResults(HandEngine engine, Match match, CancellationToken cancellation)
         {
-            var outcome = engine.Outcome;
+            ShowPanels(engine.GetView(ViewerSeat), match.Scores);
             ShowPlaying(NoSeat);
+            _human.ShowMessage(string.Empty);
 
-            var title = outcome.IsDraw ? GameText.DrawTitle : GameText.WinTitle(outcome.Winners.Select(seat => _names[seat]).ToArray());
-            var detail = outcome.IsDraw ? GameText.DrawDetail : string.Join("  ", _wins.Select(win => GameText.Faan(win.Score.Total)));
-            await _summary.Show(
-                title,
-                detail,
-                GameText.Payments(_names, outcome.Payments),
-                match.IsFinished ? GameText.NewMatch : GameText.NextHand,
-                cancellation);
+            var reports = engine.Outcome.IsDraw
+                ? new[] { HandReport.Draw() }
+                : _wins.Select((win, index) => HandReport.For(
+                    win, _state.Players[win.Seat].Bonus, _names, _guide, _options.MinimumFaan, index + 1, _wins.Count)).ToArray();
+            var scores = Standings.AfterHand(_names, engine.Outcome.Payments, match.Scores);
+            var lastLabel = match.IsFinished ? GameText.FinalScores : GameText.NextHand;
+
+            for (var index = 0; index < reports.Length; index++)
+            {
+                var label = index < reports.Length - 1 ? GameText.NextWinner : lastLabel;
+                await _handSummary.Show(reports[index], scores, _table.ShowLabels, label, cancellation);
+            }
         }
 
-        private void ShowPanels(SeatView view)
+        private void ShowPanels(SeatView view, IReadOnlyList<int> scores)
         {
             for (var seat = 0; seat < view.Players.Count; seat++)
             {
                 var player = view.Players[seat];
-                PanelOf(seat).Show(TitleOf(seat), player.SeatWind, seat == view.DealerSeat, player.Score);
+                PanelOf(seat).Show(TitleOf(seat), player.SeatWind, seat == view.DealerSeat, scores[seat]);
             }
 
             ShowPlaying(view.DealerSeat);

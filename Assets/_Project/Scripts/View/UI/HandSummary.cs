@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using TMPro;
 using UnityEngine;
@@ -7,33 +8,43 @@ namespace Mahjong.View
     public sealed class HandSummary : MonoBehaviour
     {
         [SerializeField] private TMP_Text _title;
-        [SerializeField] private TMP_Text _detail;
-        [SerializeField] private TMP_Text _payments;
+        [SerializeField] private TileRow _tiles;
+        [SerializeField] private TextTable _patterns;
+        [SerializeField] private TMP_Text _total;
+        [SerializeField] private TMP_Text _note;
+        [SerializeField] private TextTable _scores;
+        [SerializeField] private TMP_Text _payment;
         [SerializeField] private ActionButton _continue;
 
-        internal void Configure(TMP_Text title, TMP_Text detail, TMP_Text payments, ActionButton continueButton)
+        internal void Configure(
+            TMP_Text title, TileRow tiles, TextTable patterns, TMP_Text total, TMP_Text note,
+            TextTable scores, TMP_Text payment, ActionButton continueButton)
         {
             _title = title;
-            _detail = detail;
-            _payments = payments;
+            _tiles = tiles;
+            _patterns = patterns;
+            _total = total;
+            _note = note;
+            _scores = scores;
+            _payment = payment;
             _continue = continueButton;
         }
 
-        public async Awaitable Show(string title, string detail, string payments, string continueLabel, CancellationToken cancellation)
+        public async Awaitable Show(
+            HandReport report, IReadOnlyList<string[]> scores, bool showLabels, string continueLabel, CancellationToken cancellation)
         {
-            _title.text = title;
-            _detail.text = detail;
-            _payments.text = payments;
+            gameObject.SetActive(true);
+            _title.text = report.Title;
+            _tiles.Show(report.Hand, showLabels);
+            _patterns.Show(report.Patterns);
+            _total.text = report.Total;
+            _total.gameObject.SetActive(report.Total.Length > 0);
+            _note.text = report.Note;
+            _scores.Show(scores);
+            _payment.text = report.Payment;
 
-            var pressed = new AwaitableCompletionSource();
-            using (cancellation.Register(() => pressed.TrySetCanceled()))
-            {
-                _continue.Show(continueLabel, () => pressed.TrySetResult());
-                gameObject.SetActive(true);
-                await pressed.Awaitable;
-            }
-
-            gameObject.SetActive(false);
+            await _continue.Pressed(continueLabel, cancellation);
+            Hide();
         }
 
         public void Hide() => gameObject.SetActive(false);

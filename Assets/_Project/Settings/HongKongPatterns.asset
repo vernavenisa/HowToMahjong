@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a3918fe0662d4d49a0f71be659ab358, type: 3}
+  m_Name: HongKongPatterns
+  m_EditorClassIdentifier: Mahjong.View::Mahjong.View.PatternGuideAsset
+  _entries:
+  - <Id>k__BackingField: hk.all-sequences
+    <Name>k__BackingField: All chows
+    <Meaning>k__BackingField: Every set is a chow
+  - <Id>k__BackingField: hk.concealed-hand
+    <Name>k__BackingField: Concealed hand
+    <Meaning>k__BackingField: No sets called before the winning tile
+  - <Id>k__BackingField: hk.self-draw
+    <Name>k__BackingField: Self-draw
+    <Meaning>k__BackingField: Drew the winning tile
+  - <Id>k__BackingField: hk.seat-wind
+    <Name>k__BackingField: Seat wind
+    <Meaning>k__BackingField: A pung or kong of the winner's own wind
+  - <Id>k__BackingField: hk.round-wind
+    <Name>k__BackingField: Round wind
+    <Meaning>k__BackingField: A pung or kong of this round's wind
+  - <Id>k__BackingField: hk.dragon-set
+    <Name>k__BackingField: Dragon pung
+    <Meaning>k__BackingField: 1 faan for each pung or kong of dragons
+  - <Id>k__BackingField: hk.no-bonus
+    <Name>k__BackingField: No flowers
+    <Meaning>k__BackingField: No flower or season tiles
+  - <Id>k__BackingField: hk.own-flower
+    <Name>k__BackingField: Own flower
+    <Meaning>k__BackingField: The flower that matches the winner's seat
+  - <Id>k__BackingField: hk.own-season
+    <Name>k__BackingField: Own season
+    <Meaning>k__BackingField: The season that matches the winner's seat
+  - <Id>k__BackingField: hk.last-tile
+    <Name>k__BackingField: Last tile
+    <Meaning>k__BackingField: Won after the last tile was drawn
+  - <Id>k__BackingField: hk.robbing-kong
+    <Name>k__BackingField: Robbing a kong
+    <Meaning>k__BackingField: Won with a tile added to someone's kong
+  - <Id>k__BackingField: hk.kong-replacement
+    <Name>k__BackingField: After a kong
+    <Meaning>k__BackingField: Won with the extra tile from a kong
+  - <Id>k__BackingField: hk.all-flowers
+    <Name>k__BackingField: All flowers
+    <Meaning>k__BackingField: All four flower tiles
+  - <Id>k__BackingField: hk.all-seasons
+    <Name>k__BackingField: All seasons
+    <Meaning>k__BackingField: All four season tiles
+  - <Id>k__BackingField: hk.all-triplets
+    <Name>k__BackingField: All pungs
+    <Meaning>k__BackingField: Every set is a pung or kong
+  - <Id>k__BackingField: hk.mixed-one-suit
+    <Name>k__BackingField: Mixed one suit
+    <Meaning>k__BackingField: One suit, plus winds or dragons
+  - <Id>k__BackingField: hk.mixed-terminals
+    <Name>k__BackingField: Mixed terminals
+    <Meaning>k__BackingField: Sets of only 1s, 9s, winds or dragons
+  - <Id>k__BackingField: hk.seven-pairs
+    <Name>k__BackingField: Seven pairs
+    <Meaning>k__BackingField: Seven pairs instead of four sets
+  - <Id>k__BackingField: hk.small-dragons
+    <Name>k__BackingField: Small dragons
+    <Meaning>k__BackingField: Two dragon sets and a pair of the third
+  - <Id>k__BackingField: hk.small-winds
+    <Name>k__BackingField: Small winds
+    <Meaning>k__BackingField: Three wind sets and a pair of the fourth
+  - <Id>k__BackingField: hk.all-one-suit
+    <Name>k__BackingField: All one suit
+    <Meaning>k__BackingField: Every tile is from one suit
+  - <Id>k__BackingField: hk.great-dragons
+    <Name>k__BackingField: Great dragons
+    <Meaning>k__BackingField: A set of each of the three dragons
+  - <Id>k__BackingField: hk.four-concealed-triplets
+    <Name>k__BackingField: Four hidden pungs
+    <Meaning>k__BackingField: Four pungs or kongs made without calling
+  - <Id>k__BackingField: hk.double-kong-replacement
+    <Name>k__BackingField: After two kongs
+    <Meaning>k__BackingField: Won with the extra tile from a second kong
+  - <Id>k__BackingField: hk.all-honors
+    <Name>k__BackingField: All honors
+    <Meaning>k__BackingField: Only winds and dragons
+  - <Id>k__BackingField: hk.all-terminals
+    <Name>k__BackingField: All terminals
+    <Meaning>k__BackingField: Only 1s and 9s
+  - <Id>k__BackingField: hk.nine-gates
+    <Name>k__BackingField: Nine gates
+    <Meaning>k__BackingField: Hidden 1112345678999, plus one more
+  - <Id>k__BackingField: hk.great-winds
+    <Name>k__BackingField: Great winds
+    <Meaning>k__BackingField: A set of each of the four winds
+  - <Id>k__BackingField: hk.four-kongs
+    <Name>k__BackingField: Four kongs
+    <Meaning>k__BackingField: Every set is a kong
+  - <Id>k__BackingField: hk.thirteen-orphans
+    <Name>k__BackingField: Thirteen orphans
+    <Meaning>k__BackingField: Each 1, 9, wind and dragon, and one pair
+  - <Id>k__BackingField: hk.heavenly-hand
+    <Name>k__BackingField: Heavenly hand
+    <Meaning>k__BackingField: The dealer won with the opening hand
+  - <Id>k__BackingField: hk.earthly-hand
+    <Name>k__BackingField: Earthly hand
+    <Meaning>k__BackingField: Won with the dealer's first discard
