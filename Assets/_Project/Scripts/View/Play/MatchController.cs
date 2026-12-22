@@ -27,7 +27,7 @@ namespace Mahjong.View
         [SerializeField] private TableView _table;
         [SerializeField] private HumanPlayer _human;
         [SerializeField, Tooltip("You, right, across, left.")] private PlayerPanel[] _panels;
-        [SerializeField] private CenterPanel _center;
+        [SerializeField] private RoundPanel _round;
         [SerializeField] private HandSummary _handSummary;
         [SerializeField] private MatchSummary _matchSummary;
         [SerializeField] private SettingsMenu _settings;
@@ -45,7 +45,7 @@ namespace Mahjong.View
 
         internal void Configure(
             Opponent[] opponents, PacingSettings pacing, TableView table, HumanPlayer human,
-            PlayerPanel[] panels, CenterPanel center, PatternGuideAsset patterns, HandSummary handSummary, MatchSummary matchSummary,
+            PlayerPanel[] panels, RoundPanel round, PatternGuideAsset patterns, HandSummary handSummary, MatchSummary matchSummary,
             SettingsMenu settings, GlossaryCard glossary)
         {
             _opponents = opponents;
@@ -53,7 +53,7 @@ namespace Mahjong.View
             _table = table;
             _human = human;
             _panels = panels;
-            _center = center;
+            _round = round;
             _patterns = patterns;
             _handSummary = handSummary;
             _matchSummary = matchSummary;
@@ -126,8 +126,8 @@ namespace Mahjong.View
             _events.Clear();
             _wins.Clear();
             _table.Clear();
-            _human.ShowMessage(string.Empty);
-            _center.ShowRound(position.RoundWind);
+            _human.ShowMessage(GameText.DealerStarts(_names[position.DealerSeat]));
+            _round.ShowRound(position.RoundWind);
             ShowPanels(engine.GetView(ViewerSeat), scores);
 
             engine.Subscribe(ViewerSeat, _events.Enqueue);
@@ -193,7 +193,7 @@ namespace Mahjong.View
 
                 _state.Apply(gameEvent);
                 _table.Show(_state, beats.Move);
-                _center.ShowTilesLeft(_state.WallRemaining);
+                _round.ShowTilesLeft(_state.WallRemaining);
                 await Pause(beats.Move + beats.Hold, cancellation);
             }
         }
@@ -219,7 +219,7 @@ namespace Mahjong.View
         private void ShowCall(GameEvent gameEvent, int caller)
         {
             foreach (var panel in _panels) panel.HideCall();
-            if (gameEvent is TileDiscardedEvent) _human.ShowMessage(string.Empty);
+            if (gameEvent is TileDiscardedEvent discarded) _human.ShowMessage(GameText.Discarded(_names[discarded.Seat], discarded.Tile.Kind));
             if (caller == NoSeat) return;
 
             ShowPlaying(caller);
@@ -230,7 +230,7 @@ namespace Mahjong.View
                 if (_lostClaim && caller != ViewerSeat) _human.ShowMessage(GameText.TookPriority(_names[caller], GameText.Win));
             }
 
-            if (gameEvent is MeldMadeEvent made && made.Meld.ClaimedFrom.HasValue && caller != ViewerSeat) ExplainClaim(made);
+            if (gameEvent is MeldMadeEvent made && made.Meld.ClaimedFrom.HasValue) ExplainClaim(made);
         }
 
         private static string CallName(GameEvent gameEvent)
@@ -247,7 +247,7 @@ namespace Mahjong.View
         private void ExplainClaim(MeldMadeEvent made)
         {
             var call = GameText.NameOf(made.Meld);
-            _human.ShowMessage(_lostClaim
+            _human.ShowMessage(_lostClaim && made.Seat != ViewerSeat
                 ? GameText.TookPriority(_names[made.Seat], call)
                 : GameText.Called(_names[made.Seat], call, _names[made.Meld.ClaimedFrom.Value], _state.LatestDiscard.Value.Kind));
             _lostClaim = false;

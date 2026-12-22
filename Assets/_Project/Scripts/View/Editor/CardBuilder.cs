@@ -16,7 +16,6 @@ namespace Mahjong.View.Editor
         private static readonly Vector2 SettingsCard = new Vector2(380, 250);
         private static readonly Vector2 GlossaryCardSize = new Vector2(440, 270);
         private static readonly Vector2 OpenButtonSize = new Vector2(88, 44);
-        private static readonly Color CardColor = new Color(0.07f, 0.11f, 0.16f);
         private static readonly Color TrackColor = new Color(0.35f, 0.42f, 0.50f);
         private static readonly Color ShadeColor = new Color(0, 0, 0, 0.6f);
 

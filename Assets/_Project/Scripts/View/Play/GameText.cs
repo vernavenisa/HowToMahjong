@@ -29,6 +29,7 @@ namespace Mahjong.View
         public const string TileLabels = "Show numbers and letters on tiles";
         public const string Done = "Done";
         public const string GotIt = "Got it";
+        public const string Passed = "You passed.";
         public const string YourTurn = "Your turn. Tap a tile, then tap it again to discard.";
         public const string TapAgain = "Tap again to discard, or pick another tile.";
         public const string DrawTitle = "No one won this hand";
@@ -63,7 +64,9 @@ namespace Mahjong.View
         public static string Offer(TileKind kind, IEnumerable<string> calls) =>
             $"Claim the {NameOf(kind)}? You can call {string.Join(" or ", calls).ToLowerInvariant()}.";
         public static string Called(string player, string call, string discarder, TileKind kind) =>
-            $"{player} calls {call.ToLowerInvariant()} with {(discarder == You ? "your" : $"{discarder}'s")} {NameOf(kind)}.";
+            $"{player} {(player == You ? "call" : "calls")} {call.ToLowerInvariant()} with {(discarder == You ? "your" : $"{discarder}'s")} {NameOf(kind)}.";
+        public static string Discarded(string player, TileKind kind) => $"{player} discarded the {NameOf(kind)}.";
+        public static string DealerStarts(string player) => $"{player} {(player == You ? "are" : "is")} the dealer and {(player == You ? "go" : "goes")} first.";
         public static string TookPriority(string player, string call) => $"{player}'s {call.ToLowerInvariant()} comes before your claim.";
         public static string Faan(int faan) => $"{faan} faan";
         public static string Total(int faan) => $"Total: {Faan(faan)}";

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Mahjong.Model;
-using TMPro;
 using UnityEngine;
 
 namespace Mahjong.View
@@ -11,17 +10,17 @@ namespace Mahjong.View
     {
         [SerializeField] private TableView _table;
         [SerializeField] private ActionBar _actionBar;
-        [SerializeField] private TMP_Text _prompt;
+        [SerializeField] private MessageBanner _message;
 
         private AwaitableCompletionSource<PlayerAction> _decision;
         private IReadOnlyList<DiscardAction> _discards;
         private Tile? _selected;
 
-        internal void Configure(TableView table, ActionBar actionBar, TMP_Text prompt)
+        internal void Configure(TableView table, ActionBar actionBar, MessageBanner message)
         {
             _table = table;
             _actionBar = actionBar;
-            _prompt = prompt;
+            _message = message;
         }
 
         private void Awake() => _table.TileClicked += OnTileClicked;
@@ -31,7 +30,7 @@ namespace Mahjong.View
             if (_table != null) _table.TileClicked -= OnTileClicked;
         }
 
-        public void ShowMessage(string message) => _prompt.text = message;
+        public void ShowMessage(string message) => _message.Tell(message);
 
         public async Awaitable<PlayerAction> Decide(IReadOnlyList<PlayerAction> legalActions, Tile? offered, CancellationToken cancellation)
         {
@@ -40,7 +39,7 @@ namespace Mahjong.View
             _discards = legalActions.OfType<DiscardAction>().ToArray();
             _selected = null;
 
-            _prompt.text = offered.HasValue ? GameText.Offer(offered.Value.Kind, ActionChoices.CallsIn(legalActions)) : GameText.YourTurn;
+            _message.Ask(offered.HasValue ? GameText.Offer(offered.Value.Kind, ActionChoices.CallsIn(legalActions)) : GameText.YourTurn);
             _table.SetChoosable(_discards.Select(discard => discard.Tile).ToArray());
             _actionBar.Show(ActionChoices.For(legalActions, offered), Choose);
 
@@ -65,7 +64,7 @@ namespace Mahjong.View
 
             _selected = tile;
             _table.Select(tile);
-            _prompt.text = GameText.TapAgain;
+            _message.Ask(GameText.TapAgain);
         }
 
         private void Choose(PlayerAction action)
@@ -74,7 +73,7 @@ namespace Mahjong.View
             if (decision == null) return;
 
             _decision = null;
-            _prompt.text = string.Empty;
+            _message.Tell(action is PassAction ? GameText.Passed : string.Empty);
             _actionBar.Hide();
             _table.SetChoosable(System.Array.Empty<Tile>());
             decision.TrySetResult(action);

@@ -22,6 +22,7 @@ namespace Mahjong.View.Editor
         public static readonly Color Paper = new Color(0.98f, 0.95f, 0.88f);
         public static readonly Color Ink = new Color(0.13f, 0.12f, 0.12f);
         public static readonly Color ButtonColor = new Color(0.96f, 0.80f, 0.45f);
+        public static readonly Color CardColor = new Color(0.07f, 0.11f, 0.16f);
         private static readonly Color PanelColor = new Color(0.05f, 0.09f, 0.13f, 0.75f);
 
         public static DefaultControls.Resources ControlSprites => new DefaultControls.Resources
@@ -79,11 +80,40 @@ namespace Mahjong.View.Editor
             return actionBar;
         }
 
-        public static TMP_Text AddPrompt(Transform parent)
+        // Fills the space between the four discard areas.
+        public static MessageBanner AddMessageBanner(Transform parent, GlossaryCard glossary)
         {
-            var prompt = AddText("Prompt", parent, SmallSize, TextAlignmentOptions.BottomLeft, Paper);
-            Place(prompt.rectTransform, new Vector2(0, 0), new Vector2(140, 86), new Vector2(170, 50));
-            return prompt;
+            const float borderWidth = 2;
+            const float padding = 6;
+            const float smallestText = 12;
+            const float largestText = 15;
+
+            var border = AddImage("Message", parent, CardColor, true);
+            Place(border.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 36), new Vector2(236, 52));
+            var background = AddImage("Background", border.transform, CardColor, true);
+            Stretch(background.rectTransform, borderWidth);
+
+            var text = AddText("Text", background.transform, largestText, TextAlignmentOptions.Center, Paper);
+            text.enableAutoSizing = true;
+            text.fontSizeMin = smallestText;
+            text.fontSizeMax = largestText;
+            Stretch(text.rectTransform, padding);
+            CardBuilder.MakeTappable(text, glossary);
+
+            var banner = border.gameObject.AddComponent<MessageBanner>();
+            banner.Configure(border, text);
+            return banner;
+        }
+
+        public static RoundPanel AddRoundPanel(Transform parent)
+        {
+            var background = AddImage("Round", parent, PanelColor, true);
+            Place(background.rectTransform, new Vector2(0, 1), new Vector2(8, -4), PanelSize);
+            var (round, tilesLeft) = AddTwoLines(background.transform);
+
+            var panel = background.gameObject.AddComponent<RoundPanel>();
+            panel.Configure(round, tilesLeft);
+            return panel;
         }
 
         private static PlayerPanel AddPlayerPanel(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 callSide)
@@ -91,10 +121,7 @@ namespace Mahjong.View.Editor
             var background = AddImage(name, parent, PanelColor, true);
             Place(background.rectTransform, anchor, position, PanelSize);
 
-            var title = AddText("Name", background.transform, BodySize, TextAlignmentOptions.Left, Paper);
-            Place(title.rectTransform, new Vector2(0, 1), new Vector2(8, -3), new Vector2(112, 18));
-            var details = AddText("Details", background.transform, SmallSize, TextAlignmentOptions.Left, Paper);
-            Place(details.rectTransform, new Vector2(0, 0), new Vector2(8, 3), new Vector2(112, 16));
+            var (title, details) = AddTwoLines(background.transform);
 
             var bubble = AddImage("Call", background.transform, ButtonColor, true);
             Place(bubble.rectTransform, new Vector2(0.5f, 0.5f), callSide * (PanelSize.y + CallSize.y + ButtonGap) / 2, CallSize);
@@ -105,6 +132,15 @@ namespace Mahjong.View.Editor
             var panel = background.gameObject.AddComponent<PlayerPanel>();
             panel.Configure(background, title, details, call);
             return panel;
+        }
+
+        private static (TMP_Text Top, TMP_Text Bottom) AddTwoLines(Transform panel)
+        {
+            var top = AddText("Top", panel, BodySize, TextAlignmentOptions.Left, Paper);
+            Place(top.rectTransform, new Vector2(0, 1), new Vector2(8, -3), new Vector2(112, 18));
+            var bottom = AddText("Bottom", panel, SmallSize, TextAlignmentOptions.Left, Paper);
+            Place(bottom.rectTransform, new Vector2(0, 0), new Vector2(8, 3), new Vector2(112, 16));
+            return (top, bottom);
         }
 
         public static ActionButton AddButton(string name, Transform parent)
@@ -168,12 +204,12 @@ namespace Mahjong.View.Editor
             rect.anchoredPosition = position;
         }
 
-        public static void Stretch(RectTransform rect)
+        public static void Stretch(RectTransform rect, float inset = 0)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
+            rect.offsetMin = Vector2.one * inset;
+            rect.offsetMax = Vector2.one * -inset;
         }
     }
 }

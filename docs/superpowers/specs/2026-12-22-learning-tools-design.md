@@ -33,6 +33,10 @@ A new player should always be able to find out what a word means, what their han
 - When a discard can be claimed, the prompt names the choices, so each can be looked up before deciding.
 - The text lives in an asset that can be edited in Unity.
 
+## The message line
+
+The user found the old line small and out of the way. It now sits in the middle of the table, between the four discard areas, and says what just happened or what the player can do. A gold border means the game is waiting for the player. The round and tiles left moved to the top left.
+
 ## Part 3: the faan tray
 
 A tab on the left edge shows the current count, such as "2 of 3". Tapping it opens or closes the tray, which covers the left opponent while open.
