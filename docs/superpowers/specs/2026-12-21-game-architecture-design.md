@@ -212,6 +212,14 @@ Other tests:
 - Seat views and events never contain another seat's concealed tiles.
 - Every pattern id has a rule entry. This arrives with step 6, in a view test assembly.
 
+## What the learning features must answer
+
+From the first playtest: faan is the hardest idea for a new player. Learning features should show, during play:
+
+- how much faan the hand is heading for, and which patterns it comes from
+- what is still missing to reach the minimum, and realistic ways to get there
+- why a hand that looks complete cannot win yet
+
 ## Order of work
 
 | Step | Result | Design |

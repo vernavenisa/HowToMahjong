@@ -1,0 +1,22 @@
+{
+    "name": "Mahjong.View.Tests",
+    "rootNamespace": "Mahjong.View.Tests",
+    "references": [
+        "Mahjong.Model",
+        "Mahjong.AI",
+        "Mahjong.View",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "autoReferenced": true,
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

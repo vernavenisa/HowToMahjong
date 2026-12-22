@@ -3,7 +3,10 @@
     "rootNamespace": "Mahjong.View",
     "references": [
         "Mahjong.Model",
-        "Unity.InputSystem"
+        "Mahjong.AI",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "autoReferenced": true
 }
