@@ -21,6 +21,8 @@ namespace Mahjong.View
         private TileMeshes _meshes;
         private Material[] _materials;
 
+        public bool ShowLabels => _showLabels;
+
         public event Action<Tile> TileClicked;
 
         internal void Configure(TableSettings settings, TileTheme theme, TileView tilePrefab, Transform tileParent)

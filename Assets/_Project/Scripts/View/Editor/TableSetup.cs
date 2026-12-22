@@ -44,14 +44,14 @@ namespace Mahjong.View.Editor
         [MenuItem(RebuildMenu)]
         private static void Rebuild()
         {
-            const string question = "This replaces the table scene, tile prefab, materials, opponents, pacing and table settings. Any changes you made to them will be lost.";
+            const string question = "This replaces the table scene, tile prefab, materials, opponents, pacing, scoring text and table settings. Any changes you made to them will be lost.";
             if (!CanStart() || !EditorUtility.DisplayDialog("Rebuild the table?", question, "Rebuild", "Cancel")) return;
 
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var generated = new[]
             {
                 ProjectPaths.GameScene, ProjectPaths.TilePrefab, ProjectPaths.TileTheme, ProjectPaths.TableSettings,
-                ProjectPaths.TileMesh, ProjectPaths.Materials, ProjectPaths.Pacing, ProjectPaths.Profiles
+                ProjectPaths.TileMesh, ProjectPaths.Materials, ProjectPaths.Pacing, ProjectPaths.Patterns, ProjectPaths.Profiles
             };
             foreach (var path in generated) AssetDatabase.DeleteAsset(path);
             SetUp();
