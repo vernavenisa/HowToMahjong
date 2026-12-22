@@ -6,9 +6,11 @@ using UnityEngine.UI;
 
 namespace Mahjong.View
 {
-    // Shows a winning hand as flat tiles, with a label under each group and the winning tile highlighted.
+    // Shows groups of tiles face on, with a label under each. One tile can be highlighted.
     public sealed class TileRow : MonoBehaviour
     {
+        private const int None = -1;
+
         [SerializeField] private TileTheme _theme;
         [SerializeField] private List<RawImage> _tiles = new List<RawImage>();
         [SerializeField] private List<TMP_Text> _labels = new List<TMP_Text>();
@@ -23,10 +25,10 @@ namespace Mahjong.View
             _labels = new List<TMP_Text> { firstLabel };
         }
 
-        public void Show(WinningHand hand, bool showLabels)
+        public void Show(IReadOnlyList<TileGroup> groups, bool showLabels, int highlightedGroup = None, int highlightedTile = None)
         {
             var area = ((RectTransform)transform).rect;
-            var sizes = hand.Groups.Select(group => group.Tiles.Count).ToArray();
+            var sizes = groups.Select(group => group.Tiles.Count).ToArray();
             var strip = new TileStrip(sizes, area.width, area.height * _theme.FaceAspect, _groupGap);
             var tileSize = new Vector2(strip.TileWidth, strip.TileWidth / _theme.FaceAspect) * _fill;
             var sheet = _theme.FaceSheet(showLabels);
@@ -41,14 +43,15 @@ namespace Mahjong.View
                 {
                     var tile = _tiles[next++];
                     tile.texture = sheet;
-                    tile.uvRect = _theme.AreaOf(TileFaces.IndexOf(hand.Groups[group].Tiles[index]));
-                    tile.color = group == hand.WinningGroup && index == hand.WinningTile ? _highlight : Color.white;
+                    tile.uvRect = _theme.AreaOf(TileFaces.IndexOf(groups[group].Tiles[index]));
+                    tile.color = group == highlightedGroup && index == highlightedTile ? _highlight : Color.white;
                     tile.rectTransform.anchoredPosition = new Vector2(left + index * strip.TileWidth, 0);
                     tile.rectTransform.sizeDelta = tileSize;
                 }
 
                 var label = _labels[group];
-                label.text = hand.Groups[group].Label;
+                label.text = groups[group].Label;
+                label.rectTransform.sizeDelta = new Vector2(sizes[group] * strip.TileWidth, label.rectTransform.sizeDelta.y);
                 label.rectTransform.anchoredPosition = new Vector2(left + sizes[group] * strip.TileWidth / 2, 0);
             }
         }

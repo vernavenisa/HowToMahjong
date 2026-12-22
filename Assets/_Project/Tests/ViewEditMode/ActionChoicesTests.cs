@@ -6,6 +6,22 @@ namespace Mahjong.View.Tests
 {
     public class ActionChoicesTests
     {
+        [Test]
+        public void NamesEachKindOfCallOnce()
+        {
+            var tiles = Enumerable.Range(0, 3).Select(id => new Tile(id, new TileKind(TileCategory.Dots, 5))).ToArray();
+            var actions = new PlayerAction[]
+            {
+                new PassAction(0),
+                new ClaimMeldAction(0, MeldType.Group, tiles),
+                new ClaimMeldAction(0, MeldType.Group, tiles.Take(2).ToArray()),
+                new ClaimMeldAction(0, MeldType.Sequence, tiles.Take(2).ToArray()),
+                new ClaimMeldAction(0, MeldType.Sequence, tiles.Skip(1).ToArray())
+            };
+
+            CollectionAssert.AreEqual(new[] { GameText.Kong, GameText.Pung, GameText.Chow }, ActionChoices.CallsIn(actions));
+        }
+
         private static readonly Tile FiveDots = Tile(1, 5);
 
         [Test]

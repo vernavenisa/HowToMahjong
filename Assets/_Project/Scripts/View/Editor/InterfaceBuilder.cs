@@ -20,9 +20,17 @@ namespace Mahjong.View.Editor
         private const float ButtonTextSize = 16;
 
         public static readonly Color Paper = new Color(0.98f, 0.95f, 0.88f);
-        private static readonly Color Ink = new Color(0.13f, 0.12f, 0.12f);
+        public static readonly Color Ink = new Color(0.13f, 0.12f, 0.12f);
         public static readonly Color ButtonColor = new Color(0.96f, 0.80f, 0.45f);
         private static readonly Color PanelColor = new Color(0.05f, 0.09f, 0.13f, 0.75f);
+
+        public static DefaultControls.Resources ControlSprites => new DefaultControls.Resources
+        {
+            standard = LoadSprite("UISprite"),
+            background = LoadSprite("Background"),
+            knob = LoadSprite("Knob"),
+            checkmark = LoadSprite("Checkmark")
+        };
 
         public static Transform CreateCanvas()
         {
@@ -74,7 +82,7 @@ namespace Mahjong.View.Editor
         public static TMP_Text AddPrompt(Transform parent)
         {
             var prompt = AddText("Prompt", parent, SmallSize, TextAlignmentOptions.BottomLeft, Paper);
-            Place(prompt.rectTransform, new Vector2(0, 0), new Vector2(140, 86), new Vector2(120, 50));
+            Place(prompt.rectTransform, new Vector2(0, 0), new Vector2(140, 86), new Vector2(170, 50));
             return prompt;
         }
 
@@ -121,17 +129,18 @@ namespace Mahjong.View.Editor
 
         public static Image AddImage(string name, Transform parent, Color color, bool isRounded)
         {
-            const string roundedSprite = "UI/Skin/UISprite.psd";
             var image = AddRect(name, parent).gameObject.AddComponent<Image>();
             image.color = color;
             image.raycastTarget = !isRounded;
             if (!isRounded) return image;
 
-            image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>(roundedSprite);
+            image.sprite = LoadSprite("UISprite");
             image.type = Image.Type.Sliced;
             image.pixelsPerUnitMultiplier = 0.6f;
             return image;
         }
+
+        private static Sprite LoadSprite(string name) => AssetDatabase.GetBuiltinExtraResource<Sprite>($"UI/Skin/{name}.psd");
 
         public static TextMeshProUGUI AddText(string name, Transform parent, float size, TextAlignmentOptions alignment, Color color)
         {

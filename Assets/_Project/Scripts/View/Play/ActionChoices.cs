@@ -21,6 +21,16 @@ namespace Mahjong.View
                 .ToArray();
         }
 
+        // The kinds of call on offer, each named once.
+        public static IEnumerable<string> CallsIn(IReadOnlyList<PlayerAction> legalActions)
+        {
+            var groups = legalActions.OfType<ClaimMeldAction>().ToArray();
+            if (legalActions.OfType<DeclareWinAction>().Any()) yield return GameText.Win;
+            if (groups.Any(claim => claim.Type == MeldType.Group && claim.FromHand.Count + 1 == MeldSizes.Kong)) yield return GameText.Kong;
+            if (groups.Any(claim => claim.Type == MeldType.Group && claim.FromHand.Count + 1 < MeldSizes.Kong)) yield return GameText.Pung;
+            if (groups.Any(claim => claim.Type == MeldType.Sequence)) yield return GameText.Chow;
+        }
+
         private static string Named(string label, int choices, string detail) => choices > 1 ? $"{label} {detail}" : label;
 
         private static string RanksOf(ClaimMeldAction claim, Tile? offered)

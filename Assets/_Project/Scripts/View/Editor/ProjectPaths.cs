@@ -19,6 +19,7 @@ namespace Mahjong.View.Editor
 
         public const string Pacing = Settings + "/Pacing.asset";
         public const string Patterns = Settings + "/HongKongPatterns.asset";
+        public const string Glossary = Settings + "/Glossary.asset";
         public const string Profiles = Settings + "/Opponents";
 
         public static string Profile(string name) => $"{Profiles}/{name}.asset";

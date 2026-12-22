@@ -40,7 +40,7 @@ namespace Mahjong.View
             _discards = legalActions.OfType<DiscardAction>().ToArray();
             _selected = null;
 
-            _prompt.text = offered.HasValue ? GameText.Offer(offered.Value.Kind) : GameText.YourTurn;
+            _prompt.text = offered.HasValue ? GameText.Offer(offered.Value.Kind, ActionChoices.CallsIn(legalActions)) : GameText.YourTurn;
             _table.SetChoosable(_discards.Select(discard => discard.Tile).ToArray());
             _actionBar.Show(ActionChoices.For(legalActions, offered), Choose);
 

@@ -6,32 +6,25 @@ namespace Mahjong.View
     [CreateAssetMenu(menuName = "Mahjong/Pacing")]
     public sealed class PacingSettings : ScriptableObject
     {
-        [SerializeField, Tooltip("Relaxed suits new players. Changes apply right away, even while playing.")]
-        private GameSpeed _speed = GameSpeed.Relaxed;
-        [SerializeField] private SpeedPreset _relaxed = new SpeedPreset(2f, 1.6f);
-        [SerializeField] private SpeedPreset _normal = new SpeedPreset(1f, 1f);
-        [SerializeField] private SpeedPreset _quick = new SpeedPreset(0.5f, 0.7f);
+        [Header("The two ends of the speed slider")]
+        [SerializeField] private SpeedPreset _slowest = new SpeedPreset(3f, 2f);
+        [SerializeField] private SpeedPreset _fastest = new SpeedPreset(0.4f, 0.6f);
+        [SerializeField, Range(0, 1), Tooltip("Where the slider starts for a new player.")] private float _defaultSpeed = 0.2f;
 
-        [Header("Seconds at normal speed")]
+        [Header("Seconds, before speed is applied")]
         [SerializeField, Min(0), Tooltip("How long opponents think before acting on their turn.")] private float _turnPause = 0.3f;
         [SerializeField] private EventTimings _timings = new EventTimings();
 
-        public float TurnPause => _turnPause * Preset.PauseScale;
+        public float DefaultSpeed => _defaultSpeed;
 
-        private SpeedPreset Preset
+        public float TurnPauseAt(float speed) => _turnPause * ScaleAt(speed).PauseScale;
+
+        public EventBeats BeatsFor(GameEvent gameEvent, bool isOwn, float speed)
         {
-            get
-            {
-                switch (_speed)
-                {
-                    case GameSpeed.Relaxed: return _relaxed;
-                    case GameSpeed.Quick: return _quick;
-                    default: return _normal;
-                }
-            }
+            var scale = ScaleAt(speed);
+            return _timings.For(gameEvent, isOwn).Scaled(scale.PauseScale, scale.MoveScale);
         }
 
-        public EventBeats BeatsFor(GameEvent gameEvent, bool isOwn) =>
-            _timings.For(gameEvent, isOwn).Scaled(Preset.PauseScale, Preset.MoveScale);
+        private SpeedPreset ScaleAt(float speed) => _slowest.BlendedWith(_fastest, speed);
     }
 }

@@ -31,6 +31,11 @@ namespace Mahjong.View.Tests
         }
 
         [Test]
+        public void OffersNameTheCalls() => Assert.AreEqual(
+            "Claim the 5 of dots? You can call kong or pung.",
+            GameText.Offer(new TileKind(TileCategory.Dots, 5), new[] { GameText.Kong, GameText.Pung }));
+
+        [Test]
         public void SignsPointChanges()
         {
             Assert.AreEqual("+8", GameText.Signed(8));

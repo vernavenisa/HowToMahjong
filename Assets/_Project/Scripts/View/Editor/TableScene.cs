@@ -60,19 +60,24 @@ namespace Mahjong.View.Editor
 
         private static void AddGame(TableView table, TileTheme theme)
         {
-            var canvas = InterfaceBuilder.CreateCanvas();
-            var panels = InterfaceBuilder.AddPlayerPanels(canvas);
-            var actionBar = InterfaceBuilder.AddActionBar(canvas);
-            var prompt = InterfaceBuilder.AddPrompt(canvas);
-            var handSummary = ResultsBuilder.AddHandSummary(canvas, theme);
+            var safeArea = InterfaceBuilder.CreateCanvas();
+            var canvas = safeArea.parent;
+            var glossary = CardBuilder.AddGlossaryCard(canvas, theme, PlayAssets.LoadGlossary());
+            var panels = InterfaceBuilder.AddPlayerPanels(safeArea);
+            var actionBar = InterfaceBuilder.AddActionBar(safeArea);
+            var prompt = InterfaceBuilder.AddPrompt(safeArea);
+            CardBuilder.MakeTappable(prompt, glossary);
+            var handSummary = ResultsBuilder.AddHandSummary(canvas, theme, glossary);
             var matchSummary = ResultsBuilder.AddMatchSummary(canvas);
+            var settings = CardBuilder.AddSettings(canvas, safeArea);
+            glossary.transform.SetAsLastSibling();
 
             var game = new GameObject("Game");
             var human = game.AddComponent<HumanPlayer>();
             human.Configure(table, actionBar, prompt);
             game.AddComponent<MatchController>().Configure(
                 PlayAssets.CreateOpponents(), PlayAssets.LoadPacing(), table, human, panels, AddCenterPanel(table.transform),
-                PlayAssets.LoadPatterns(), handSummary, matchSummary);
+                PlayAssets.LoadPatterns(), handSummary, matchSummary, settings, glossary);
         }
 
         private static CenterPanel AddCenterPanel(Transform table)

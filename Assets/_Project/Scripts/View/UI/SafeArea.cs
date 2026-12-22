@@ -9,7 +9,11 @@ namespace Mahjong.View
         private Rect _safeArea;
         private Vector2 _screen;
 
-        private void Update()
+        private void OnEnable() => Fit();
+
+        private void Update() => Fit();
+
+        private void Fit()
         {
             var screen = new Vector2(Screen.width, Screen.height);
             if (screen.x <= 0 || screen.y <= 0 || (Screen.safeArea == _safeArea && screen == _screen)) return;

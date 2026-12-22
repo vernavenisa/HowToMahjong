@@ -30,6 +30,8 @@ namespace Mahjong.View
         [SerializeField] private CenterPanel _center;
         [SerializeField] private HandSummary _handSummary;
         [SerializeField] private MatchSummary _matchSummary;
+        [SerializeField] private SettingsMenu _settings;
+        [SerializeField] private GlossaryCard _glossary;
 
         private readonly Queue<GameEvent> _events = new Queue<GameEvent>();
         private readonly List<HandWonEvent> _wins = new List<HandWonEvent>();
@@ -39,10 +41,12 @@ namespace Mahjong.View
         private AiPlayer[] _players;
         private HongKongOptions _options;
         private PatternGuide _guide;
+        private Preferences _preferences;
 
         internal void Configure(
             Opponent[] opponents, PacingSettings pacing, TableView table, HumanPlayer human,
-            PlayerPanel[] panels, CenterPanel center, PatternGuideAsset patterns, HandSummary handSummary, MatchSummary matchSummary)
+            PlayerPanel[] panels, CenterPanel center, PatternGuideAsset patterns, HandSummary handSummary, MatchSummary matchSummary,
+            SettingsMenu settings, GlossaryCard glossary)
         {
             _opponents = opponents;
             _pacing = pacing;
@@ -53,12 +57,15 @@ namespace Mahjong.View
             _patterns = patterns;
             _handSummary = handSummary;
             _matchSummary = matchSummary;
+            _settings = settings;
+            _glossary = glossary;
         }
 
         private void Awake() => Application.targetFrameRate = _framesPerSecond;
 
         private async Awaitable Start()
         {
+            LoadPreferences();
             try
             {
                 while (true) await PlayMatch(destroyCancellationToken);
@@ -71,6 +78,20 @@ namespace Mahjong.View
             {
                 Debug.LogException(exception, this);
             }
+        }
+
+        private void LoadPreferences()
+        {
+            _preferences = new Preferences(new DevicePreferenceStore(), _pacing.DefaultSpeed, _table.ShowLabels);
+            _preferences.Changed += ShowTileLabels;
+            _settings.Bind(_preferences);
+            ShowTileLabels();
+        }
+
+        private void ShowTileLabels()
+        {
+            _table.ShowLabels = _preferences.ShowTileLabels;
+            _glossary.ShowLabels = _preferences.ShowTileLabels;
         }
 
         private async Awaitable PlayMatch(CancellationToken cancellation)
@@ -134,7 +155,7 @@ namespace Mahjong.View
 
                 var action = seat == ViewerSeat
                     ? await _human.Decide(engine.LegalActions(seat), view.Offered, cancellation)
-                    : await Think(_players[seat], view, engine.LegalActions(seat), isTurn ? _pacing.TurnPause : 0, cancellation);
+                    : await Think(_players[seat], view, engine.LegalActions(seat), isTurn ? _pacing.TurnPauseAt(_preferences.Speed) : 0, cancellation);
 
                 if (seat == ViewerSeat && !isTurn && !(action is PassAction)) claim = action;
                 engine.Submit(action);
@@ -165,7 +186,7 @@ namespace Mahjong.View
             {
                 var gameEvent = _events.Dequeue();
                 var caller = CallerOf(gameEvent);
-                var beats = _pacing.BeatsFor(gameEvent, caller == ViewerSeat);
+                var beats = _pacing.BeatsFor(gameEvent, caller == ViewerSeat, _preferences.Speed);
 
                 ShowCall(gameEvent, caller);
                 await Pause(beats.Announce, cancellation);
