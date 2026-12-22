@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2425429259791163873
+--- !u!1 &8343278752842799145
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,11 +8,11 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5422464794872470459}
-  - component: {fileID: 502296746055025389}
-  - component: {fileID: 8701336650085070260}
-  - component: {fileID: 2446550499901258958}
-  - component: {fileID: 7873639414606451869}
+  - component: {fileID: 9081290656407719901}
+  - component: {fileID: 292655292576639944}
+  - component: {fileID: 7216522354902984934}
+  - component: {fileID: 3178844366115573051}
+  - component: {fileID: 218191266779663379}
   m_Layer: 0
   m_Name: Tile
   m_TagString: Untagged
@@ -20,13 +20,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5422464794872470459
+--- !u!4 &9081290656407719901
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2425429259791163873}
+  m_GameObject: {fileID: 8343278752842799145}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -35,21 +35,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &502296746055025389
+--- !u!33 &292655292576639944
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2425429259791163873}
+  m_GameObject: {fileID: 8343278752842799145}
   m_Mesh: {fileID: 4300000, guid: 34aec37af87d3403fae5762b70eee1d7, type: 2}
---- !u!23 &8701336650085070260
+--- !u!23 &7216522354902984934
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2425429259791163873}
+  m_GameObject: {fileID: 8343278752842799145}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -94,13 +94,13 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &2446550499901258958
+--- !u!65 &3178844366115573051
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2425429259791163873}
+  m_GameObject: {fileID: 8343278752842799145}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -115,21 +115,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1.35, z: 0.75}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &7873639414606451869
+--- !u!114 &218191266779663379
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2425429259791163873}
+  m_GameObject: {fileID: 8343278752842799145}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 08d7841c67ae2411da84af574b0ed39a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Mahjong.View::Mahjong.View.TileView
-  _filter: {fileID: 502296746055025389}
-  _renderer: {fileID: 8701336650085070260}
-  _collider: {fileID: 2446550499901258958}
+  _filter: {fileID: 292655292576639944}
+  _renderer: {fileID: 7216522354902984934}
+  _collider: {fileID: 3178844366115573051}
   _moveHeight: 0.6
   _selectedRise: 0.45
   _hoverRise: 0.12
