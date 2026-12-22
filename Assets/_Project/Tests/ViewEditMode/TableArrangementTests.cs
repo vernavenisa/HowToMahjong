@@ -90,6 +90,83 @@ namespace Mahjong.View.Tests
             CollectionAssert.AreEqual(new[] { tiles[3] }, Highlighted(state));
         }
 
+        [Test]
+        public void SelfDrawnWinHighlightsTheWinningTile()
+        {
+            const int winner = Viewer + 1;
+            var hand = new[] { Dot(1, 9), Dot(2, 2) };
+            var state = StateWithDiscard(Dot(50, 5));
+            state.Apply(HiddenDeal(winner, 1));
+            state.Apply(new TileDrawnEvent(winner, null, DrawSource.Front));
+
+            state.Apply(Won(winner, hand[1], hand));
+
+            CollectionAssert.AreEqual(new[] { hand[1] }, Highlighted(state));
+            Assert.AreEqual(hand[1], Arrangement.For(state).Last(tile => tile.Seat == winner).Tile);
+        }
+
+        [Test]
+        public void WinOnADiscardHighlightsThatDiscard()
+        {
+            const int winner = Viewer + 1;
+            var discard = Dot(50, 5);
+            var state = StateWithDiscard(discard);
+            state.Apply(HiddenDeal(winner, 1));
+
+            state.Apply(Won(winner, discard, new[] { Dot(1, 5) }));
+
+            CollectionAssert.AreEqual(new[] { discard }, Highlighted(state));
+        }
+
+        [Test]
+        public void RobbedKongTileMovesToTheWinner()
+        {
+            const int winner = Viewer + 1;
+            const int robbed = Viewer + 2;
+            var tile = Dot(60, 5);
+            var state = StateWithDiscard(Dot(50, 1));
+            state.Apply(HiddenDeal(winner, 1));
+            state.Apply(HiddenDeal(robbed, 2));
+            state.Apply(new KongDeclaredEvent(robbed, tile));
+
+            state.Apply(Won(winner, tile, new[] { Dot(1, 5) }));
+
+            CollectionAssert.AreEqual(new[] { tile }, Highlighted(state));
+            Assert.AreEqual(winner, Arrangement.For(state).Single(placed => placed.Tile == tile).Seat);
+            Assert.AreEqual(1, state.Players[robbed].HandCount);
+        }
+
+        [Test]
+        public void OpponentsConcealedKongStaysFaceDown()
+        {
+            const int owner = Viewer + 1;
+            var kong = new Meld(MeldType.Group, new TileKind(TileCategory.Dots, 5), Enumerable.Range(0, 4).Select(id => Dot(id, 5)).ToArray(), false, null, true);
+            var state = new TableState(Viewer, HongKongRules.SeatCount, WallSize);
+            state.Apply(HiddenDeal(owner, 4));
+
+            state.Apply(new MeldMadeEvent(owner, kong).ViewedBy(Viewer));
+
+            var placed = Arrangement.For(state);
+            Assert.AreEqual(4, placed.Count);
+            Assert.IsTrue(placed.All(tile => tile.Tile == null && tile.Slot.Pose == TilePose.FaceDown));
+        }
+
+        private static GameEvent HiddenDeal(int seat, int count) =>
+            new TilesDealtEvent(seat, Enumerable.Range(100, count).Select(id => Dot(id, 1)).ToArray()).ViewedBy(Viewer);
+
+        private static Tile Dot(int id, int rank) => new Tile(id, new TileKind(TileCategory.Dots, rank));
+
+        private static TableState StateWithDiscard(Tile tile)
+        {
+            var state = new TableState(Viewer, HongKongRules.SeatCount, WallSize);
+            state.Apply(new TilesDealtEvent(Viewer, new[] { tile }));
+            state.Apply(new TileDiscardedEvent(Viewer, tile));
+            return state;
+        }
+
+        private static HandWonEvent Won(int seat, Tile tile, Tile[] hand) =>
+            new HandWonEvent(seat, tile, hand, new Meld[0], new ScoreResult(3, 3, new ScoredPattern[0], new SkippedPattern[0]), new int[4]);
+
         private static IEnumerable<Tile> Highlighted(TableState state) =>
             Arrangement.For(state).Where(tile => tile.IsHighlighted).Select(tile => tile.Tile.Value);
 

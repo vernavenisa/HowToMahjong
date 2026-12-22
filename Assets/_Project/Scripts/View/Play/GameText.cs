@@ -39,9 +39,8 @@ namespace Mahjong.View
 
         public static string NameOf(Meld meld)
         {
-            const int kongSize = 4;
             if (meld.Type == MeldType.Sequence) return Chow;
-            return meld.Size == kongSize ? Kong : Pung;
+            return meld.Size == MeldSizes.Kong ? Kong : Pung;
         }
 
         public static string RoundOf(Wind wind) => $"{wind} round";

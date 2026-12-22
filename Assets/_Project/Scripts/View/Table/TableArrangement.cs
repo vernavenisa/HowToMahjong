@@ -41,7 +41,7 @@ namespace Mahjong.View
             var isKnown = seat == state.Viewer || player.IsRevealed;
             var known = isKnown ? SortHand(player.KnownHand, player.Drawn) : null;
             var hand = _layout.Hand(place, tiles, player.IsRevealed);
-            for (var index = 0; index < hand.Count; index++) placed.Add(Place(seat, hand[index], known?[index], index, false));
+            for (var index = 0; index < hand.Count; index++) placed.Add(Place(seat, hand[index], known?[index], index, state.WinningTile.HasValue && known?[index] == state.WinningTile));
 
             for (var index = 0; index < player.Melds.Count; index++)
             {
@@ -52,7 +52,7 @@ namespace Mahjong.View
             }
 
             placed.AddRange(_layout.Discards(place, player.Discards.Count).Select((slot, index) =>
-                Place(seat, slot, player.Discards[index], index, player.Discards[index] == state.LatestDiscard)));
+                Place(seat, slot, player.Discards[index], index, player.Discards[index] == state.HighlightedTile)));
             placed.AddRange(_layout.Bonus(place, tiles).Select((slot, index) => Place(seat, slot, player.Bonus[index], index, false)));
         }
 

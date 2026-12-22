@@ -12,10 +12,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51f8125820b0342e4baa105f8a80efb8, type: 3}
   m_Name: Pacing
   m_EditorClassIdentifier: Mahjong.View::Mahjong.View.PacingSettings
-  _move: 0.28
-  _think: 0.55
-  _afterDeal: 0.12
-  _afterDraw: 0.05
-  _afterDiscard: 0.3
-  _afterCall: 0.8
-  _afterWin: 1.4
+  _speed: 0
+  _relaxed:
+    _pauseScale: 2
+    _moveScale: 1.6
+  _normal:
+    _pauseScale: 1
+    _moveScale: 1
+  _quick:
+    _pauseScale: 0.5
+    _moveScale: 0.7
+  _turnPause: 0.3
+  _timings:
+    _chow:
+      _announce: 0.55
+      _move: 0.45
+      _hold: 0.75
+    _pung:
+      _announce: 0.55
+      _move: 0.45
+      _hold: 0.75
+    _kong:
+      _announce: 0.6
+      _move: 0.5
+      _hold: 0.9
+    _flower:
+      _announce: 0.15
+      _move: 0.3
+      _hold: 0.2
+    _win:
+      _announce: 0.7
+      _move: 0.5
+      _hold: 0.9
+    _ownCallScale: 0.4
+    _tileMove: 0.28
+    _afterDeal: 0
+    _afterDraw: 0
+    _afterDiscard: 0.05

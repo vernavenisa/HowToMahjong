@@ -134,4 +134,6 @@ MonoBehaviour:
   _selectedRise: 0.45
   _hoverRise: 0.12
   _riseSpeed: 12
+  _tapAbove: 0.35
+  _tapBelow: 0.6
   _highlight: {r: 1, g: 0.85, b: 0.45, a: 1}

@@ -24,12 +24,19 @@ namespace Mahjong.View.Editor
             var theme = TileAssets.LoadOrCreateTheme(settings.Measurements);
             TileAssets.EnsurePrefab(theme);
             PlayAssets.EnsureAll();
-            UseLandscape();
-            SharpenRendering();
-            AssetDatabase.SaveAssets();
 
-            if (File.Exists(ProjectPaths.GameScene)) EditorSceneManager.OpenScene(ProjectPaths.GameScene);
-            else TableScene.Create();
+            if (File.Exists(ProjectPaths.GameScene))
+            {
+                EditorSceneManager.OpenScene(ProjectPaths.GameScene);
+            }
+            else
+            {
+                UseLandscape();
+                SharpenRendering();
+                TableScene.Create();
+            }
+
+            AssetDatabase.SaveAssets();
 
             Debug.Log("The mahjong table is ready. Press Play to start a match.");
         }
@@ -37,7 +44,7 @@ namespace Mahjong.View.Editor
         [MenuItem(RebuildMenu)]
         private static void Rebuild()
         {
-            const string question = "This replaces the table scene, tile prefab, materials, opponents and table settings. Any changes you made to them will be lost.";
+            const string question = "This replaces the table scene, tile prefab, materials, opponents, pacing and table settings. Any changes you made to them will be lost.";
             if (!CanStart() || !EditorUtility.DisplayDialog("Rebuild the table?", question, "Rebuild", "Cancel")) return;
 
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -73,14 +80,29 @@ namespace Mahjong.View.Editor
             if (AssetDatabase.FindAssets(TextSettingsFilter).Length > 0) return true;
 
             AssetDatabase.importPackageCompleted += ContinueAfterImport;
+            AssetDatabase.importPackageCancelled += StopWaiting;
+            AssetDatabase.importPackageFailed += ReportFailedImport;
             TMP_PackageResourceImporter.ImportResources(true, false, false);
             return false;
         }
 
         private static void ContinueAfterImport(string packageName)
         {
-            AssetDatabase.importPackageCompleted -= ContinueAfterImport;
+            StopWaiting(packageName);
             EditorApplication.delayCall += SetUp;
+        }
+
+        private static void ReportFailedImport(string packageName, string error)
+        {
+            StopWaiting(packageName);
+            Debug.LogError($"The text resources could not be imported: {error}");
+        }
+
+        private static void StopWaiting(string packageName)
+        {
+            AssetDatabase.importPackageCompleted -= ContinueAfterImport;
+            AssetDatabase.importPackageCancelled -= StopWaiting;
+            AssetDatabase.importPackageFailed -= ReportFailedImport;
         }
 
         private static void UseLandscape()

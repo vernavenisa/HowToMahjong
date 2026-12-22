@@ -8,6 +8,8 @@ namespace Mahjong.View
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(BoxCollider))]
     public sealed class TileView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
     {
+        private const int FaceMaterial = 0;
+        private const int BodyMaterial = 1;
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] private MeshFilter _filter;
@@ -61,7 +63,8 @@ namespace Mahjong.View
             _tint ??= new MaterialPropertyBlock();
             _tint.Clear();
             if (isHighlighted) _tint.SetColor(BaseColor, _highlight);
-            _renderer.SetPropertyBlock(isHighlighted ? _tint : null);
+            _renderer.SetPropertyBlock(isHighlighted ? _tint : null, FaceMaterial);
+            _renderer.SetPropertyBlock(isHighlighted ? _tint : null, BodyMaterial);
         }
 
         public void StartFrom(Vector3 position)

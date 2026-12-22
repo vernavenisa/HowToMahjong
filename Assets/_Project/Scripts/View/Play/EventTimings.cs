@@ -7,8 +7,6 @@ namespace Mahjong.View
     [Serializable]
     public sealed class EventTimings
     {
-        private const int KongSize = 4;
-
         [Header("Calls")]
         [SerializeField] private CallTiming _chow = new CallTiming(0.55f, 0.45f, 0.75f);
         [SerializeField] private CallTiming _pung = new CallTiming(0.55f, 0.45f, 0.75f);
@@ -42,7 +40,7 @@ namespace Mahjong.View
         private CallTiming TimingOf(Meld meld)
         {
             if (meld.Type == MeldType.Sequence) return _chow;
-            return meld.Size == KongSize ? _kong : _pung;
+            return meld.Size == MeldSizes.Kong ? _kong : _pung;
         }
 
         private EventBeats Call(CallTiming timing, bool isOwn) => isOwn ? timing.Beats.Scaled(_ownCallScale, 1) : timing.Beats;

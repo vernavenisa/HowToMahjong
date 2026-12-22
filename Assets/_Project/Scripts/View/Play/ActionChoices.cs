@@ -6,8 +6,6 @@ namespace Mahjong.View
 {
     public static class ActionChoices
     {
-        private const int KongSize = 4;
-
         public static IReadOnlyList<ActionChoice> For(IReadOnlyList<PlayerAction> legalActions, Tile? offered)
         {
             var chows = legalActions.OfType<ClaimMeldAction>().Where(claim => claim.Type == MeldType.Sequence).ToArray();
@@ -17,7 +15,7 @@ namespace Mahjong.View
             return legalActions.OfType<DeclareWinAction>().Select(win => new ActionChoice(GameText.Win, win))
                 .Concat(kongs.Select(kong => new ActionChoice(Named(GameText.Kong, kongs.Length, GameText.NameOf(kong.Kind)), kong)))
                 .Concat(groups.OrderByDescending(claim => claim.FromHand.Count)
-                    .Select(claim => new ActionChoice(claim.FromHand.Count + 1 == KongSize ? GameText.Kong : GameText.Pung, claim)))
+                    .Select(claim => new ActionChoice(claim.FromHand.Count + 1 == MeldSizes.Kong ? GameText.Kong : GameText.Pung, claim)))
                 .Concat(chows.Select(claim => new ActionChoice(Named(GameText.Chow, chows.Length, RanksOf(claim, offered)), claim)))
                 .Concat(legalActions.OfType<PassAction>().Select(pass => new ActionChoice(GameText.Pass, pass)))
                 .ToArray();

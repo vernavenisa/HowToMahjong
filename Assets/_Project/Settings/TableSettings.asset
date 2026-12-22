@@ -54,4 +54,3 @@ MonoBehaviour:
   _cameraPosition: {x: 0, y: 25, z: -13}
   _cameraPitch: 66
   _verticalView: 36
-  _narrowestHorizontalView: 60

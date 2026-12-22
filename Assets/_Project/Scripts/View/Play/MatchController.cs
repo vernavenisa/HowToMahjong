@@ -20,6 +20,7 @@ namespace Mahjong.View
         [SerializeField, Range(1, HongKongOptions.MaximumRounds)] private int _rounds = 1;
         [SerializeField, Min(0), Tooltip("0 deals a different match every time.")] private int _seed = 0;
         [SerializeField] private PacingSettings _pacing;
+        [SerializeField, Min(1), Tooltip("Phones run at 30 unless asked for more.")] private int _framesPerSecond = 60;
 
         [Header("Views")]
         [SerializeField] private TableView _table;
@@ -47,6 +48,8 @@ namespace Mahjong.View
             _center = center;
             _summary = summary;
         }
+
+        private void Awake() => Application.targetFrameRate = _framesPerSecond;
 
         private async Awaitable Start()
         {

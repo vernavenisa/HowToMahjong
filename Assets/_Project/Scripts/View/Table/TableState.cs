@@ -9,11 +9,14 @@ namespace Mahjong.View
     public sealed class TableState
     {
         private readonly PlayerTable[] _players;
+        private int _kongSeat;
 
         public int Viewer { get; }
         public int WallRemaining { get; private set; }
         public Tile? LatestDiscard { get; private set; }
         public Meld LatestMeld { get; private set; }
+        public Tile? WinningTile { get; private set; }
+        public Tile? HighlightedTile => WinningTile ?? LatestDiscard;
         public IReadOnlyList<PlayerTable> Players => _players;
 
         public TableState(int viewer, int playerCount, int wallSize)
@@ -54,8 +57,11 @@ namespace Mahjong.View
                     _players[upgraded.Seat].UpgradeMeld(upgraded.Previous, upgraded.Upgraded);
                     LatestMeld = upgraded.Upgraded;
                     break;
+                case KongDeclaredEvent declared:
+                    _kongSeat = declared.Seat;
+                    break;
                 case HandWonEvent won:
-                    _players[won.Seat].Reveal(won.Hand, won.Melds);
+                    Win(won);
                     break;
             }
         }
@@ -80,6 +86,23 @@ namespace Mahjong.View
 
             _players[made.Seat].AddMeld(made.Meld, made.Meld.Size - (isClaimed ? 1 : 0));
             LatestMeld = made.Meld;
+        }
+
+        private void Win(HandWonEvent won)
+        {
+            var winner = _players[won.Seat];
+            winner.Reveal(won.Hand, won.Melds);
+
+            var isSelfDrawn = won.Hand.Contains(won.WinningTile);
+            var isRobbedKong = !isSelfDrawn && won.WinningTile != LatestDiscard && WinningTile == null;
+            WinningTile = won.WinningTile;
+            if (isRobbedKong)
+            {
+                _players[_kongSeat].LoseTile(won.WinningTile);
+                winner.Receive(1, new[] { won.WinningTile });
+            }
+
+            if (isSelfDrawn || isRobbedKong) winner.Drawn = won.WinningTile;
         }
 
         private void ForgetDrawnTiles()

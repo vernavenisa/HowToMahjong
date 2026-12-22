@@ -26,13 +26,13 @@ namespace Mahjong.View
 
         internal void RevealBonus(Tile tile)
         {
-            Release(tile);
+            LoseTile(tile);
             _bonus.Add(tile);
         }
 
         internal void Discard(Tile tile)
         {
-            Release(tile);
+            LoseTile(tile);
             _discards.Add(tile);
         }
 
@@ -61,7 +61,7 @@ namespace Mahjong.View
             _melds.AddRange(melds);
         }
 
-        private void Release(Tile tile)
+        internal void LoseTile(Tile tile)
         {
             HandCount--;
             _knownHand.Remove(tile);

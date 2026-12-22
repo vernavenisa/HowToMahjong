@@ -7,10 +7,9 @@ using UnityEngine.UI;
 
 namespace Mahjong.View.Editor
 {
-    // Creates the on-screen interface. Sizes are in points on a 844 by 390 phone.
+    // Creates the on-screen interface. Sizes are in points on the phone in PhoneFrame.
     internal static class InterfaceBuilder
     {
-        private static readonly Vector2 PhoneSize = new Vector2(844, 390);
         private static readonly Vector2 PanelSize = new Vector2(124, 40);
         private static readonly Vector2 ButtonSize = new Vector2(80, 44);
         private static readonly Vector2 SummarySize = new Vector2(360, 250);
@@ -34,7 +33,7 @@ namespace Mahjong.View.Editor
             canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = PhoneSize;
+            scaler.referenceResolution = PhoneFrame.Size;
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             new GameObject("Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
@@ -56,7 +55,7 @@ namespace Mahjong.View.Editor
         public static ActionBar AddActionBar(Transform parent)
         {
             var bar = AddRect("Action Bar", parent);
-            Place(bar, new Vector2(1, 0), new Vector2(-8, 83), new Vector2(PhoneSize.x / 2, ButtonSize.y));
+            Place(bar, new Vector2(1, 0), new Vector2(-8, 83), new Vector2(PhoneFrame.Size.x / 2, ButtonSize.y));
             var row = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = ButtonGap;
             row.childAlignment = TextAnchor.MiddleRight;
