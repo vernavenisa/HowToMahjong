@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bc273ce584d946858d20ed4dd618936, type: 3}
+  m_Name: Beginner
+  m_EditorClassIdentifier: Mahjong.View::Mahjong.View.AiProfileAsset
+  _displayName: Beginner
+  _countsVisibleTiles: 0
+  _minimumAwareness: 0.5
+  _slipChance: 0.3
+  _slipTolerance: 0.6
+  _claimEagerness: 1.5
+  _planLoyalty: 0
+  _valueWeight: 0
+  _defenceThreshold: 0.85
+  _defenceWeight: 0.5
+  _scoreCaution: 0

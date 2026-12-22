@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5560f51fef1a24f429ab3b4d7516f407, type: 3}
+  m_Name: TableSettings
+  m_EditorClassIdentifier: Mahjong.View::Mahjong.View.TableSettings
+  _measurements:
+    <TileSize>k__BackingField: {x: 1, y: 1.35, z: 0.75}
+    <TileGap>k__BackingField: 0.04
+    <MeldGap>k__BackingField: 0.45
+    <LeaningAngle>k__BackingField: 64
+    <DrawnTileGap>k__BackingField: 0.4
+    <NearAndFarDiscards>k__BackingField:
+      <StartDistance>k__BackingField: 1.7
+      <TilesPerRow>k__BackingField: 10
+    <SideDiscards>k__BackingField:
+      <StartDistance>k__BackingField: 5.4
+      <TilesPerRow>k__BackingField: 10
+    <OwnLine>k__BackingField:
+      <Distance>k__BackingField: 8.7
+      <BonusDistance>k__BackingField: 6.5
+      <HandScale>k__BackingField: 1.75
+      <MeldScale>k__BackingField: 0.88
+      <BonusScale>k__BackingField: 0.75
+      <Width>k__BackingField: 18
+      <MeldsInFront>k__BackingField: 1
+      <DepthShift>k__BackingField: 0
+    <SideLine>k__BackingField:
+      <Distance>k__BackingField: 10.6
+      <BonusDistance>k__BackingField: 11.9
+      <HandScale>k__BackingField: 0.75
+      <MeldScale>k__BackingField: 0.75
+      <BonusScale>k__BackingField: 0.75
+      <Width>k__BackingField: 11
+      <MeldsInFront>k__BackingField: 0
+      <DepthShift>k__BackingField: 0.4
+    <FarLine>k__BackingField:
+      <Distance>k__BackingField: 6.6
+      <BonusDistance>k__BackingField: 7.7
+      <HandScale>k__BackingField: 0.75
+      <MeldScale>k__BackingField: 0.75
+      <BonusScale>k__BackingField: 0.75
+      <Width>k__BackingField: 11
+      <MeldsInFront>k__BackingField: 0
+      <DepthShift>k__BackingField: 0
+  _cameraPosition: {x: 0, y: 25, z: -13}
+  _cameraPitch: 66
+  _verticalView: 36
+  _narrowestHorizontalView: 60
