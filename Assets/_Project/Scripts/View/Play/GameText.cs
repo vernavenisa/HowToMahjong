@@ -21,6 +21,7 @@ namespace Mahjong.View
         public const string FinalScores = "Final scores";
         public const string PlayAgain = "Play again";
         public const string WonMatch = "You won the match!";
+        public const string LimitHand = "This hand is worth the limit by itself, so nothing else is added.";
         public const string YourTurn = "Your turn. Tap a tile, then tap it again to discard.";
         public const string TapAgain = "Tap again to discard, or pick another tile.";
         public const string DrawTitle = "No one won this hand";
@@ -61,6 +62,8 @@ namespace Mahjong.View
         public static string Signed(int points) => points > 0 ? $"+{points}" : points.ToString();
 
         public static string WinTitle(string winner) => winner == You ? "You win!" : $"{winner} wins";
+        public static string OneOf(string title, int number, int count) => $"{title} ({number} of {count})";
+        public static string ForThisWin(string payment) => $"For this win: {payment}";
         public static string Finished(string place) => $"You finished {place}";
         public static string Tied(string place) => $"You tied for {place}";
 

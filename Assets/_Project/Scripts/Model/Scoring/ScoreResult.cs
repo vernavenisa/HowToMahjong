@@ -10,19 +10,22 @@ namespace Mahjong.Model
         public IReadOnlyList<ScoredPattern> Awarded { get; }
         public IReadOnlyList<SkippedPattern> Skipped { get; }
         public HandReading Reading { get; }
+        public bool IsLimitHand { get; }
 
         public ScoreResult(
             int total,
             int uncappedTotal,
             IReadOnlyList<ScoredPattern> awarded,
             IReadOnlyList<SkippedPattern> skipped,
-            HandReading reading = null)
+            HandReading reading = null,
+            bool isLimitHand = false)
         {
             Total = total;
             UncappedTotal = uncappedTotal;
             Awarded = awarded.ToArray();
             Skipped = skipped.ToArray();
             Reading = reading;
+            IsLimitHand = isLimitHand;
         }
     }
 }

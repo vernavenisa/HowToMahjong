@@ -157,3 +157,8 @@ Target: a steady 60 frames per second on a mid-range phone.
 ## Left to the builder
 
 Exact measurements, animation curves, colors within the wood, felt and ivory look, and class names not given here.
+
+## Known gaps to fix later
+
+- Hands with eight or more scoring patterns can crowd the results card. None appeared in about 1,800 simulated wins.
+- The shade behind the results card stops at the safe area, so notched and squarer screens show bright edges.

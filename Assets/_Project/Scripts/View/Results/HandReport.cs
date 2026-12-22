@@ -22,21 +22,29 @@ namespace Mahjong.View
         public static HandReport Draw() => new HandReport { Title = GameText.DrawTitle, Note = GameText.DrawDetail };
 
         public static HandReport For(
-            HandWonEvent win, IReadOnlyList<Tile> bonus, IReadOnlyList<string> names, PatternGuide guide, int minimumFaan) =>
-            new HandReport
+            HandWonEvent win, IReadOnlyList<Tile> bonus, IReadOnlyList<string> names, PatternGuide guide, int minimumFaan,
+            int winNumber = 1, int winCount = 1)
+        {
+            var title = GameText.WinTitle(names[win.Seat]);
+            var payment = PaymentFor(win, names);
+            var isShared = winCount > 1;
+            return new HandReport
             {
-                Title = GameText.WinTitle(names[win.Seat]),
+                Title = isShared ? GameText.OneOf(title, winNumber, winCount) : title,
                 Hand = WinningHand.From(win, bonus),
                 Patterns = win.Score.Awarded
                     .Select(pattern => new[] { guide.NameOf(pattern.Id), guide.MeaningOf(pattern.Id), pattern.Value.ToString() })
                     .ToArray(),
                 Total = GameText.Total(win.Score.Total),
                 Note = NoteOn(win.Score, guide, minimumFaan),
-                Payment = PaymentFor(win, names)
+                Payment = isShared ? GameText.ForThisWin(payment) : payment
             };
+        }
 
         private static string NoteOn(ScoreResult score, PatternGuide guide, int minimumFaan)
         {
+            if (score.IsLimitHand) return GameText.LimitHand;
+
             var limit = score.UncappedTotal > score.Total
                 ? GameText.OverLimit(score.UncappedTotal, score.Total)
                 : GameText.MinimumToWin(minimumFaan);

@@ -84,6 +84,52 @@ namespace Mahjong.View.Tests
         }
 
         [Test]
+        public void LimitHandsSayTheyNeedNothingElse()
+        {
+            var melds = Enumerable.Range(1, 3).Select(rank => Pung(rank * 10, new TileKind(TileCategory.Wind, rank))).ToArray();
+            var concealed = Enumerable.Repeat(new TileKind(TileCategory.Wind, 4), 3).Concat(Enumerable.Repeat(new TileKind(TileCategory.Dots, 1), 2)).ToArray();
+            var context = new HongKongWinContext(Wind.East, Wind.East, concealed[0], new TileKind[0], isSelfDraw: true);
+            var score = new HongKongScorer(10).Score(new HongKongHandEvaluator(false).GetReadings(concealed, melds), context);
+
+            var win = Win(1, new Tile(1, concealed[0]), new Tile[0], melds, new int[4], score);
+            var report = HandReport.For(win, new Tile[0], Names, Guide, Minimum);
+
+            Assert.AreEqual("Great winds", report.Patterns.Single()[0]);
+            Assert.AreEqual(GameText.LimitHand, report.Note);
+        }
+
+        [Test]
+        public void SeveralWinnersAreNumbered()
+        {
+            var win = Win(1, Dot(1, 1), new Tile[0], new Meld[0], new[] { 0, 32, -32, 0 }, AnyScore);
+
+            var report = HandReport.For(win, new Tile[0], Names, Guide, Minimum, 2, 3);
+
+            Assert.AreEqual("Mei wins (2 of 3)", report.Title);
+            Assert.AreEqual("For this win: Kai gave up the winning tile and pays all 32 points.", report.Payment);
+        }
+
+        [Test]
+        public void DrawsHaveNoHandOrPayment()
+        {
+            var report = HandReport.Draw();
+
+            Assert.AreEqual(GameText.DrawTitle, report.Title);
+            Assert.IsEmpty(report.Hand.Groups);
+            Assert.IsEmpty(report.Patterns);
+            Assert.IsEmpty(report.Payment);
+        }
+
+        [Test]
+        public void MissingTextFallsBackToTheId()
+        {
+            var guide = new PatternGuide(new PatternEntry[0]);
+
+            Assert.AreEqual("hk.unknown", guide.NameOf("hk.unknown"));
+            Assert.IsEmpty(guide.MeaningOf("hk.unknown"));
+        }
+
+        [Test]
         public void EveryRealWinAddsUp()
         {
             var wins = new List<HandWonEvent>();
@@ -112,6 +158,9 @@ namespace Mahjong.View.Tests
 
         private static HandWonEvent Win(int seat, Tile tile, IReadOnlyList<Tile> hand, Meld[] melds, int[] payments, ScoreResult score) =>
             new HandWonEvent(seat, tile, hand, melds, score, payments);
+
+        private static Meld Pung(int firstId, TileKind kind) =>
+            new Meld(MeldType.Group, kind, Enumerable.Range(firstId, 3).Select(id => new Tile(id, kind)).ToArray(), true, 2);
 
         private static Tile Dot(int id, int rank) => new Tile(id, new TileKind(TileCategory.Dots, rank));
     }

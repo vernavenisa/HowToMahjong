@@ -48,6 +48,7 @@ namespace Mahjong.Model.HongKong
                 _limitFaan,
                 new[] { new ScoredPattern(limit.Id, _limitFaan) },
                 matched.Where(pattern => pattern != limit).Select(pattern => new SkippedPattern(pattern.Id, limit.Id)).ToArray(),
-                reading);
+                reading,
+                true);
     }
 }

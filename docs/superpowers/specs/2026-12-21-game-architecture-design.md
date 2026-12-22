@@ -232,6 +232,8 @@ From the first playtest: faan is the hardest idea for a new player. Learning fea
 | 6. Learning features | Hints, information panel, rules lookup | Own design |
 | 7. American | Second style | Own design |
 
+The learning features come before the start screen, settings and phone builds. The user wants them in place before any platform work.
+
 Steps 1 to 3 are the foundation and share one implementation plan.
 
 ## Left to the builder

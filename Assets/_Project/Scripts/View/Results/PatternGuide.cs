@@ -13,7 +13,7 @@ namespace Mahjong.View
             _entries = entries.ToDictionary(entry => entry.Id);
         }
 
-        public string NameOf(string id) => _entries[id].Name;
-        public string MeaningOf(string id) => _entries[id].Meaning;
+        public string NameOf(string id) => _entries.TryGetValue(id, out var entry) ? entry.Name : id;
+        public string MeaningOf(string id) => _entries.TryGetValue(id, out var entry) ? entry.Meaning : string.Empty;
     }
 }

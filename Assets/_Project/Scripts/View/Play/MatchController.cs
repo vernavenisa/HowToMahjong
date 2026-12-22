@@ -92,21 +92,22 @@ namespace Mahjong.View
                 var position = match.Position;
                 var engine = match.CreateNextHand();
                 _state = new TableState(ViewerSeat, rules.SeatCount, rules.TileSet.CreateTiles().Count);
-                await PlayHand(engine, position, cancellation);
+                await PlayHand(engine, position, match.Scores, cancellation);
                 await ShowResults(engine, match, cancellation);
             }
 
             await _matchSummary.Show(Standings.TitleFor(ViewerSeat, match.Scores), Standings.Final(_names, match.Scores), cancellation);
         }
 
-        private async Awaitable PlayHand(HandEngine engine, MatchPosition position, CancellationToken cancellation)
+        private async Awaitable PlayHand(
+            HandEngine engine, MatchPosition position, IReadOnlyList<int> scores, CancellationToken cancellation)
         {
             _events.Clear();
             _wins.Clear();
             _table.Clear();
             _human.ShowMessage(string.Empty);
             _center.ShowRound(position.RoundWind);
-            ShowPanels(engine.GetView(ViewerSeat));
+            ShowPanels(engine.GetView(ViewerSeat), scores);
 
             engine.Subscribe(ViewerSeat, _events.Enqueue);
             engine.Start();
@@ -233,12 +234,14 @@ namespace Mahjong.View
 
         private async Awaitable ShowResults(HandEngine engine, Match match, CancellationToken cancellation)
         {
+            ShowPanels(engine.GetView(ViewerSeat), match.Scores);
             ShowPlaying(NoSeat);
             _human.ShowMessage(string.Empty);
 
             var reports = engine.Outcome.IsDraw
                 ? new[] { HandReport.Draw() }
-                : _wins.Select(win => HandReport.For(win, _state.Players[win.Seat].Bonus, _names, _guide, _options.MinimumFaan)).ToArray();
+                : _wins.Select((win, index) => HandReport.For(
+                    win, _state.Players[win.Seat].Bonus, _names, _guide, _options.MinimumFaan, index + 1, _wins.Count)).ToArray();
             var scores = Standings.AfterHand(_names, engine.Outcome.Payments, match.Scores);
             var lastLabel = match.IsFinished ? GameText.FinalScores : GameText.NextHand;
 
@@ -249,12 +252,12 @@ namespace Mahjong.View
             }
         }
 
-        private void ShowPanels(SeatView view)
+        private void ShowPanels(SeatView view, IReadOnlyList<int> scores)
         {
             for (var seat = 0; seat < view.Players.Count; seat++)
             {
                 var player = view.Players[seat];
-                PanelOf(seat).Show(TitleOf(seat), player.SeatWind, seat == view.DealerSeat, player.Score);
+                PanelOf(seat).Show(TitleOf(seat), player.SeatWind, seat == view.DealerSeat, scores[seat]);
             }
 
             ShowPlaying(view.DealerSeat);

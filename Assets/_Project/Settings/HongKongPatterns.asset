@@ -18,19 +18,19 @@ MonoBehaviour:
     <Meaning>k__BackingField: Every set is a chow
   - <Id>k__BackingField: hk.concealed-hand
     <Name>k__BackingField: Concealed hand
-    <Meaning>k__BackingField: No discards called to make a set
+    <Meaning>k__BackingField: No sets called before the winning tile
   - <Id>k__BackingField: hk.self-draw
     <Name>k__BackingField: Self-draw
     <Meaning>k__BackingField: Drew the winning tile
   - <Id>k__BackingField: hk.seat-wind
     <Name>k__BackingField: Seat wind
-    <Meaning>k__BackingField: A pung of the winner's own wind
+    <Meaning>k__BackingField: A pung or kong of the winner's own wind
   - <Id>k__BackingField: hk.round-wind
     <Name>k__BackingField: Round wind
-    <Meaning>k__BackingField: A pung of this round's wind
+    <Meaning>k__BackingField: A pung or kong of this round's wind
   - <Id>k__BackingField: hk.dragon-set
     <Name>k__BackingField: Dragon pung
-    <Meaning>k__BackingField: 1 faan for each pung of dragons
+    <Meaning>k__BackingField: 1 faan for each pung or kong of dragons
   - <Id>k__BackingField: hk.no-bonus
     <Name>k__BackingField: No flowers
     <Meaning>k__BackingField: No flower or season tiles
@@ -63,25 +63,25 @@ MonoBehaviour:
     <Meaning>k__BackingField: One suit, plus winds or dragons
   - <Id>k__BackingField: hk.mixed-terminals
     <Name>k__BackingField: Mixed terminals
-    <Meaning>k__BackingField: Pungs of only 1s, 9s, winds and dragons
+    <Meaning>k__BackingField: Sets of only 1s, 9s, winds or dragons
   - <Id>k__BackingField: hk.seven-pairs
     <Name>k__BackingField: Seven pairs
     <Meaning>k__BackingField: Seven pairs instead of four sets
   - <Id>k__BackingField: hk.small-dragons
     <Name>k__BackingField: Small dragons
-    <Meaning>k__BackingField: Two dragon pungs and a pair of the third
+    <Meaning>k__BackingField: Two dragon sets and a pair of the third
   - <Id>k__BackingField: hk.small-winds
     <Name>k__BackingField: Small winds
-    <Meaning>k__BackingField: Three wind pungs and a pair of the fourth
+    <Meaning>k__BackingField: Three wind sets and a pair of the fourth
   - <Id>k__BackingField: hk.all-one-suit
     <Name>k__BackingField: All one suit
     <Meaning>k__BackingField: Every tile is from one suit
   - <Id>k__BackingField: hk.great-dragons
     <Name>k__BackingField: Great dragons
-    <Meaning>k__BackingField: Pungs of all three dragons
+    <Meaning>k__BackingField: A set of each of the three dragons
   - <Id>k__BackingField: hk.four-concealed-triplets
     <Name>k__BackingField: Four hidden pungs
-    <Meaning>k__BackingField: Four pungs made without calling
+    <Meaning>k__BackingField: Four pungs or kongs made without calling
   - <Id>k__BackingField: hk.double-kong-replacement
     <Name>k__BackingField: After two kongs
     <Meaning>k__BackingField: Won with the extra tile from a second kong
@@ -93,10 +93,10 @@ MonoBehaviour:
     <Meaning>k__BackingField: Only 1s and 9s
   - <Id>k__BackingField: hk.nine-gates
     <Name>k__BackingField: Nine gates
-    <Meaning>k__BackingField: 1112345678999 in one suit, plus one more
+    <Meaning>k__BackingField: Hidden 1112345678999, plus one more
   - <Id>k__BackingField: hk.great-winds
     <Name>k__BackingField: Great winds
-    <Meaning>k__BackingField: Pungs of all four winds
+    <Meaning>k__BackingField: A set of each of the four winds
   - <Id>k__BackingField: hk.four-kongs
     <Name>k__BackingField: Four kongs
     <Meaning>k__BackingField: Every set is a kong
