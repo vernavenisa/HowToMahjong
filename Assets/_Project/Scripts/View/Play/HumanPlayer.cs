@@ -32,14 +32,15 @@ namespace Mahjong.View
 
         public void ShowMessage(string message) => _message.Tell(message);
 
-        public async Awaitable<PlayerAction> Decide(IReadOnlyList<PlayerAction> legalActions, Tile? offered, CancellationToken cancellation)
+        public async Awaitable<PlayerAction> Decide(
+            IReadOnlyList<PlayerAction> legalActions, Tile? offered, string turnMessage, CancellationToken cancellation)
         {
             var decision = new AwaitableCompletionSource<PlayerAction>();
             _decision = decision;
             _discards = legalActions.OfType<DiscardAction>().ToArray();
             _selected = null;
 
-            _message.Ask(offered.HasValue ? GameText.Offer(offered.Value.Kind, ActionChoices.CallsIn(legalActions)) : GameText.YourTurn);
+            _message.Ask(offered.HasValue ? GameText.Offer(offered.Value.Kind, ActionChoices.CallsIn(legalActions)) : turnMessage);
             _table.SetChoosable(_discards.Select(discard => discard.Tile).ToArray());
             _actionBar.Show(ActionChoices.For(legalActions, offered), Choose);
 

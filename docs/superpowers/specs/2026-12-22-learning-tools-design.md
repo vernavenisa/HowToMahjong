@@ -54,7 +54,9 @@ A tab on the left edge shows the current count, such as "2 of 3". Tapping it ope
 - Rare hands are folded away.
 - A newly earned faan shows a short message that fades and does not stop play.
 - Patterns can move back, for example when a hidden pung is broken up.
-- A concealed hand is "Almost there" with "Don't call any sets", because one call loses it.
+- A concealed hand and having no flowers sit under "You have it", with what would lose them. They count if the player wins now, so leaving them out would make the total wrong.
+- A dragon or wind pung is "Almost there" once the player holds a pair. Whole-hand patterns are close within two tiles of winning.
+- When a hand is complete but worth too little, the message line says how much faan it has and how much it needs.
 - Tapping a pattern explains it, using the same card as part 2.
 
 ## Approaches

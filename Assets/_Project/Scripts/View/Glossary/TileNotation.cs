@@ -14,6 +14,20 @@ namespace Mahjong.View
         public static IReadOnlyList<IReadOnlyList<TileKind>> Parse(string text) =>
             text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(ParseGroup).ToArray();
 
+        // A pung of a wind or dragon, or a single flower or season.
+        public static string Write(TileKind kind)
+        {
+            const int pungSize = 3;
+            switch (kind.Category)
+            {
+                case TileCategory.Wind: return new string(Winds[kind.Rank - 1], pungSize);
+                case TileCategory.Dragon: return new string(Dragons[kind.Rank - 1], pungSize);
+                case TileCategory.Flower: return $"{kind.Rank}f";
+                case TileCategory.Season: return $"{kind.Rank}s";
+                default: throw new ArgumentException($"No short code for {kind}");
+            }
+        }
+
         private static IReadOnlyList<TileKind> ParseGroup(string group)
         {
             if (!char.IsDigit(group[0])) return group.Select(HonorOf).ToArray();

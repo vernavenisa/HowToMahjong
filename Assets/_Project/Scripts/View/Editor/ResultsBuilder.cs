@@ -119,14 +119,5 @@ namespace Mahjong.View.Editor
             row.Configure(cells);
             return row;
         }
-
-        private static void Stack(RectTransform area, float gap)
-        {
-            var stack = area.gameObject.AddComponent<VerticalLayoutGroup>();
-            stack.spacing = gap;
-            stack.childControlWidth = true;
-            stack.childControlHeight = true;
-            stack.childForceExpandHeight = false;
-        }
     }
 }

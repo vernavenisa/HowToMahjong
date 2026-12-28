@@ -60,6 +60,7 @@ namespace Mahjong.View.Editor
             var actionBar = InterfaceBuilder.AddActionBar(safeArea);
             var message = InterfaceBuilder.AddMessageBanner(safeArea, glossary);
             var round = InterfaceBuilder.AddRoundPanel(safeArea);
+            var faanTray = TrayBuilder.AddFaanTray(safeArea, glossary);
             var handSummary = ResultsBuilder.AddHandSummary(canvas, theme, glossary);
             var matchSummary = ResultsBuilder.AddMatchSummary(canvas);
             var settings = CardBuilder.AddSettings(canvas, safeArea);
@@ -70,7 +71,7 @@ namespace Mahjong.View.Editor
             human.Configure(table, actionBar, message);
             game.AddComponent<MatchController>().Configure(
                 PlayAssets.CreateOpponents(), PlayAssets.LoadPacing(), table, human, panels, round,
-                PlayAssets.LoadPatterns(), handSummary, matchSummary, settings, glossary);
+                PlayAssets.LoadPatterns(), handSummary, matchSummary, settings, glossary, faanTray);
         }
 
         private static void AddCamera(TableSettings settings)

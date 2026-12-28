@@ -229,6 +229,15 @@ namespace Mahjong.View.Editor
             rect.anchoredPosition = position;
         }
 
+        public static void Stack(RectTransform area, float gap)
+        {
+            var stack = area.gameObject.AddComponent<VerticalLayoutGroup>();
+            stack.spacing = gap;
+            stack.childControlWidth = true;
+            stack.childControlHeight = true;
+            stack.childForceExpandHeight = false;
+        }
+
         public static void Stretch(RectTransform rect, float inset = 0)
         {
             rect.anchorMin = Vector2.zero;

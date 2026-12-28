@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mahjong.View
 {
-    // Explains one mahjong word. Play pauses while it is open.
+    // Explains one mahjong word or faan. Play pauses while it is open.
     [RequireComponent(typeof(PausesPlay))]
     public sealed class GlossaryCard : MonoBehaviour
     {
@@ -31,12 +31,13 @@ namespace Mahjong.View
             _close = close;
         }
 
-        public void Show(string id)
+        public void Show(string id) => Show(Glossary[id]);
+
+        public void Show(GlossaryEntry entry)
         {
-            var entry = Glossary[id];
             gameObject.SetActive(true);
             _title.text = entry.Title;
-            _meaningLinks.ExceptId = id;
+            _meaningLinks.ExceptId = entry.Id;
             _meaning.text = entry.Meaning;
             _example.Show(TileNotation.Parse(entry.Example).Select(kinds => new TileGroup(string.Empty, kinds)).ToArray(), ShowLabels);
             _close.Show(GameText.GotIt, () => gameObject.SetActive(false));
