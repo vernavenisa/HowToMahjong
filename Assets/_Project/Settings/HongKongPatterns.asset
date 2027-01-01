@@ -16,96 +16,160 @@ MonoBehaviour:
   - <Id>k__BackingField: hk.all-sequences
     <Name>k__BackingField: All chows
     <Meaning>k__BackingField: Every set is a chow
+    <Example>k__BackingField: 234d 567d 345b 678c 99b
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.concealed-hand
     <Name>k__BackingField: Concealed hand
     <Meaning>k__BackingField: No sets called before the winning tile
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.self-draw
     <Name>k__BackingField: Self-draw
     <Meaning>k__BackingField: Drew the winning tile
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.seat-wind
     <Name>k__BackingField: Seat wind
     <Meaning>k__BackingField: A pung or kong of the winner's own wind
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.round-wind
     <Name>k__BackingField: Round wind
     <Meaning>k__BackingField: A pung or kong of this round's wind
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.dragon-set
     <Name>k__BackingField: Dragon pung
     <Meaning>k__BackingField: 1 faan for each pung or kong of dragons
+    <Example>k__BackingField: RRR
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.no-bonus
     <Name>k__BackingField: No flowers
     <Meaning>k__BackingField: No flower or season tiles
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.own-flower
     <Name>k__BackingField: Own flower
     <Meaning>k__BackingField: The flower that matches the winner's seat
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.own-season
     <Name>k__BackingField: Own season
     <Meaning>k__BackingField: The season that matches the winner's seat
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.last-tile
     <Name>k__BackingField: Last tile
     <Meaning>k__BackingField: Won after the last tile was drawn
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.robbing-kong
     <Name>k__BackingField: Robbing a kong
     <Meaning>k__BackingField: Won with a tile added to someone's kong
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.kong-replacement
     <Name>k__BackingField: After a kong
     <Meaning>k__BackingField: Won with the extra tile from a kong
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.all-flowers
     <Name>k__BackingField: All flowers
     <Meaning>k__BackingField: All four flower tiles
+    <Example>k__BackingField: 1234f
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.all-seasons
     <Name>k__BackingField: All seasons
     <Meaning>k__BackingField: All four season tiles
+    <Example>k__BackingField: 1234s
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.all-triplets
     <Name>k__BackingField: All pungs
     <Meaning>k__BackingField: Every set is a pung or kong
+    <Example>k__BackingField: 222d 555b 888c EEE 77b
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.mixed-one-suit
     <Name>k__BackingField: Mixed one suit
     <Meaning>k__BackingField: One suit, plus winds or dragons
+    <Example>k__BackingField: 123d 456d 888d EEE RR
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.mixed-terminals
     <Name>k__BackingField: Mixed terminals
     <Meaning>k__BackingField: Sets of only 1s, 9s, winds or dragons
+    <Example>k__BackingField: 111d 999b 111c RRR EE
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.seven-pairs
     <Name>k__BackingField: Seven pairs
     <Meaning>k__BackingField: Seven pairs instead of four sets
+    <Example>k__BackingField: 11d 44d 22b 77b 99c EE RR
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.small-dragons
     <Name>k__BackingField: Small dragons
     <Meaning>k__BackingField: Two dragon sets and a pair of the third
+    <Example>k__BackingField: RRR GGG PP
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.small-winds
     <Name>k__BackingField: Small winds
     <Meaning>k__BackingField: Three wind sets and a pair of the fourth
+    <Example>k__BackingField: EEE SSS WWW NN
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.all-one-suit
     <Name>k__BackingField: All one suit
     <Meaning>k__BackingField: Every tile is from one suit
+    <Example>k__BackingField: 123d 345d 678d 999d 55d
+    <IsRare>k__BackingField: 0
   - <Id>k__BackingField: hk.great-dragons
     <Name>k__BackingField: Great dragons
     <Meaning>k__BackingField: A set of each of the three dragons
+    <Example>k__BackingField: RRR GGG PPP
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.four-concealed-triplets
     <Name>k__BackingField: Four hidden pungs
     <Meaning>k__BackingField: Four pungs or kongs made without calling
+    <Example>k__BackingField: 111d 444d 777b EEE 99c
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.double-kong-replacement
     <Name>k__BackingField: After two kongs
     <Meaning>k__BackingField: Won with the extra tile from a second kong
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.all-honors
     <Name>k__BackingField: All honors
     <Meaning>k__BackingField: Only winds and dragons
+    <Example>k__BackingField: EEE SSS RRR GGG WW
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.all-terminals
     <Name>k__BackingField: All terminals
     <Meaning>k__BackingField: Only 1s and 9s
+    <Example>k__BackingField: 111d 999d 111b 999c 11c
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.nine-gates
     <Name>k__BackingField: Nine gates
     <Meaning>k__BackingField: Hidden 1112345678999, plus one more
+    <Example>k__BackingField: 1112345678999d 5d
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.great-winds
     <Name>k__BackingField: Great winds
     <Meaning>k__BackingField: A set of each of the four winds
+    <Example>k__BackingField: EEE SSS WWW NNN
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.four-kongs
     <Name>k__BackingField: Four kongs
     <Meaning>k__BackingField: Every set is a kong
+    <Example>k__BackingField: 1111d 5555b 8888c EEEE 22d
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.thirteen-orphans
     <Name>k__BackingField: Thirteen orphans
     <Meaning>k__BackingField: Each 1, 9, wind and dragon, and one pair
+    <Example>k__BackingField: 19d 19b 19c EESWN RGP
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.heavenly-hand
     <Name>k__BackingField: Heavenly hand
     <Meaning>k__BackingField: The dealer won with the opening hand
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.earthly-hand
     <Name>k__BackingField: Earthly hand
     <Meaning>k__BackingField: Won with the dealer's first discard
+    <Example>k__BackingField: 
+    <IsRare>k__BackingField: 1
