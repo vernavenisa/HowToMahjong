@@ -134,7 +134,7 @@ namespace Mahjong.View
             _wins.Clear();
             _position = position;
             _faan = null;
-            _faanTray.Clear();
+            _faanTray.StartHand(_coach.NewHand());
             _table.Clear();
             _human.ShowMessage(GameText.DealerStarts(_names[position.DealerSeat]));
             _round.ShowRound(position.RoundWind);

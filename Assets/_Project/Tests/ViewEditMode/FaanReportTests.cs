@@ -79,6 +79,16 @@ namespace Mahjong.View.Tests
         }
 
         [Test]
+        public void ANewHandStartsWithNothingOnIt()
+        {
+            var report = new FaanCoach(Options, Guide, 2).NewHand();
+
+            Assert.AreEqual(0, report.Faan);
+            Assert.IsFalse(report.IsCompleteButShort);
+            foreach (PatternStatus status in System.Enum.GetValues(typeof(PatternStatus))) Assert.IsEmpty(report.RowsFor(status, true));
+        }
+
+        [Test]
         public void EveryExampleCanBeShown()
         {
             foreach (var entry in HongKongPatternText.Entries)

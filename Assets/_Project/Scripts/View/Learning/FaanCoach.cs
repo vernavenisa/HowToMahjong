@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Mahjong.AI.HongKong;
 using Mahjong.Model;
@@ -18,6 +19,9 @@ namespace Mahjong.View
             _guide = guide;
             _options = options;
         }
+
+        // Shown while tiles are being dealt.
+        public FaanReport NewHand() => new FaanReport(new HandProgress(Array.Empty<PatternProgress>(), 0, false), _guide, _options);
 
         public FaanReport Report(TableState state, int dealerSeat, Wind roundWind) =>
             new FaanReport(_tracker.Track(Read(state, dealerSeat, roundWind)), _guide, _options);

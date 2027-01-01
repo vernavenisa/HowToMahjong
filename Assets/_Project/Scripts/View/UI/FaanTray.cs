@@ -35,10 +35,13 @@ namespace Mahjong.View
             _card = card;
         }
 
-        public void Clear()
+        // Replaces the last hand at once. The first report after this is not announced as news.
+        public void StartHand(FaanReport empty)
         {
             _isNewHand = true;
             _news.Hide();
+            _report = empty;
+            Refresh();
         }
 
         public void Show(FaanReport report)
