@@ -67,7 +67,10 @@ namespace Mahjong.AI.HongKong
 
             var context = new HongKongWinContext(
                 hand.SeatWind, hand.RoundWind, hand.Drawn ?? hand.Concealed[hand.Concealed.Count - 1], hand.Bonus, _options.UseBonusTiles,
-                isSelfDraw: hand.Drawn.HasValue);
+                isSelfDraw: hand.Drawn.HasValue,
+                isLastTile: hand.IsLastTile,
+                kongStreak: hand.Drawn.HasValue ? hand.KongStreak : 0,
+                isHeavenly: hand.Drawn.HasValue && hand.IsOpening && hand.IsDealer);
             return _scorer.Score(_evaluator.GetReadings(hand.Concealed, hand.Melds), context);
         }
 
@@ -119,7 +122,7 @@ namespace Mahjong.AI.HongKong
                     return table.HasGroup ? Lost(id, PatternNote.HasPung) : Whole(id, Away(table, SetShape.Sequences, TileCounts.AllSuits, true));
                 case HongKongPatterns.AllTriplets: return AllPungs(id, AllKinds, table);
                 case HongKongPatterns.FourConcealedTriplets: return table.HasCalled ? Lost(id, PatternNote.CalledASet) : AllPungs(id, AllKinds, table);
-                case HongKongPatterns.MixedTerminals: return AllPungs(id, TerminalsAndHonors, table);
+                case HongKongPatterns.MixedTerminals: return MixedTerminals(table);
                 case HongKongPatterns.AllHonors: return AllPungs(id, Honors, table);
                 case HongKongPatterns.AllTerminals: return AllPungs(id, Terminals, table);
                 case HongKongPatterns.FourKongs: return FourKongs(table);
@@ -185,7 +188,7 @@ namespace Mahjong.AI.HongKong
         {
             if (table.HasChow) return Lost(id, PatternNote.HasChow);
             if (table.MeldKinds.Any(kind => !kinds.Contains(kind))) return Lost(id, PatternNote.HasOtherSet);
-            return Whole(id, GroupCosts.TilesNeeded(kinds, table.Counts, table.Obtainable, table.OpenSets, true, SetSize));
+            return Whole(id, PungsAway(table, kinds, table.OpenSets, true));
         }
 
         private PatternProgress FourKongs(Table table)
@@ -207,10 +210,57 @@ namespace Mahjong.AI.HongKong
             var suitsLeft = Enumerable.Range(0, TileCounts.SuitCount).Select(suit => 1 << suit).Where(suit => (meldSuits & ~suit) == 0).ToArray();
             if (suitsLeft.Length == 0 || (hasHonorMeld && !withHonors)) return Lost(id, PatternNote.HasOtherSet);
 
-            var tiles = suitsLeft.Min(suit => Away(table, SetShape.Any, suit, withHonors));
-            var honorsMissing = withHonors && !hasHonorMeld ? Math.Max(0, PairSize - Honors.Sum(kind => table.Counts[kind])) : 0;
-            return Whole(id, Math.Max(tiles, honorsMissing));
+            return Whole(id, suitsLeft.Min(suit => withHonors && !hasHonorMeld
+                ? AwayWithAnHonor(table, suit)
+                : Away(table, SetShape.Any, suit, withHonors)));
         }
+
+        // The hand needs a pung or the pair to be honors, so each kind is tried as both.
+        private int AwayWithAnHonor(Table table, int suit)
+        {
+            var best = HandDistance.Impossible;
+            foreach (var honor in Honors)
+            {
+                best = Math.Min(best, Away(table, SetShape.Any, suit, true, 1 << honor - TileCounts.FirstHonor));
+                if (table.Obtainable[honor] < PairSize) continue;
+
+                var counts = table.Counts.Clone();
+                var obtainable = table.Obtainable.Clone();
+                counts.Remove(honor, counts[honor]);
+                obtainable.Remove(honor, obtainable[honor]);
+                var sets = _distance.TilesAway(counts, obtainable, table.OpenSets, PlanFor(SetShape.Any, suit, true, 0), false);
+                best = Math.Min(best, Math.Max(0, PairSize - table.Counts[honor]) + sets);
+            }
+
+            return best;
+        }
+
+        private PatternProgress MixedTerminals(Table table)
+        {
+            const string id = HongKongPatterns.MixedTerminals;
+            if (table.HasChow) return Lost(id, PatternNote.HasChow);
+            if (table.MeldKinds.Any(kind => !TerminalsAndHonors.Contains(kind))) return Lost(id, PatternNote.HasOtherSet);
+
+            var hasHonor = table.MeldKinds.Any(Honors.Contains);
+            var hasTerminal = table.MeldKinds.Any(Terminals.Contains);
+            var best = HandDistance.Impossible;
+            for (var honorSets = 0; honorSets <= table.OpenSets; honorSets++)
+            {
+                var terminalSets = table.OpenSets - honorSets;
+                foreach (var honorPair in new[] { true, false })
+                {
+                    if (!hasHonor && honorSets == 0 && !honorPair) continue;
+                    if (!hasTerminal && terminalSets == 0 && honorPair) continue;
+
+                    best = Math.Min(best, PungsAway(table, Honors, honorSets, honorPair) + PungsAway(table, Terminals, terminalSets, !honorPair));
+                }
+            }
+
+            return Whole(id, best);
+        }
+
+        private static int PungsAway(Table table, IReadOnlyCollection<int> kinds, int sets, bool needsPair) =>
+            GroupCosts.TilesNeeded(kinds, table.Counts, table.Obtainable, sets, needsPair, SetSize);
 
         private PatternProgress Special(string id, Table table, Func<TileCounts, TileCounts, int> tilesAway)
         {
@@ -240,8 +290,11 @@ namespace Mahjong.AI.HongKong
         private PatternProgress AtTheStart(string id, bool isPossible) =>
             isPossible ? new PatternProgress(id, PatternStatus.Possible, PatternNote.DependsOnTheWin, FaanOf(id)) : Lost(id, PatternNote.TooLate);
 
-        private int Away(Table table, SetShape shape, int suits, bool allowsHonors) => _distance.TilesAway(
-            table.Counts, table.Obtainable, table.OpenSets, new HandPlan(HandPlan.AnyHand, HandForm.Standard, shape, suits, allowsHonors, 0, 0));
+        private int Away(Table table, SetShape shape, int suits, bool allowsHonors, int requiredHonors = 0) =>
+            _distance.TilesAway(table.Counts, table.Obtainable, table.OpenSets, PlanFor(shape, suits, allowsHonors, requiredHonors));
+
+        private static HandPlan PlanFor(SetShape shape, int suits, bool allowsHonors, int requiredHonors) =>
+            new HandPlan(HandPlan.AnyHand, HandForm.Standard, shape, suits, allowsHonors, requiredHonors, 0);
 
         // A pattern made by the whole hand is only finished when the hand is, which the scoring decides.
         private PatternProgress Whole(string id, int tiles)

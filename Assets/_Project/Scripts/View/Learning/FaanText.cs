@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Mahjong.AI.HongKong;
 using Mahjong.Model.HongKong;
 
@@ -18,6 +20,15 @@ namespace Mahjong.View
         public static string Progress(int faan, int minimum) => $"{faan} of {minimum} faan to win";
         public static string Tab(int faan, int minimum) => $"{Title}\n{faan} of {minimum}";
         public static string Earned(string name, int faan) => $"New: {name}, +{faan} faan";
+        // Lists the first few and counts the rest.
+        public static string News(IReadOnlyList<(string Name, int Faan)> earned)
+        {
+            const int mostListed = 2;
+            var lines = earned.Take(mostListed).Select(item => Earned(item.Name, item.Faan));
+            if (earned.Count > mostListed) lines = lines.Append($"and {earned.Count - mostListed} more");
+            return string.Join("\n", lines);
+        }
+
         public static string WorthOf(int faan) => $"Worth {GameText.Faan(faan)}.";
 
         public static string CompleteButShort(int faan, int minimum) =>

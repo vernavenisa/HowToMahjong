@@ -165,7 +165,7 @@ namespace Mahjong.View
                 if (isTurn) ShowPlaying(seat);
 
                 var action = seat == ViewerSeat
-                    ? await _human.Decide(engine.LegalActions(seat), view.Offered, TurnMessage(), cancellation)
+                    ? await _human.Decide(engine.LegalActions(seat), view.Offered, TurnMessage(engine.LegalActions(seat)), cancellation)
                     : await Think(_players[seat], view, engine.LegalActions(seat), isTurn ? _pacing.TurnPauseAt(_preferences.Speed) : 0, cancellation);
 
                 if (seat == ViewerSeat && !isTurn && !(action is PassAction)) claim = action;
@@ -217,8 +217,11 @@ namespace Mahjong.View
             _faanTray.Show(_faan);
         }
 
-        private string TurnMessage() =>
-            _faan.IsCompleteButShort ? FaanText.CompleteButShort(_faan.Faan, _faan.Minimum) : GameText.YourTurn;
+        private string TurnMessage(IReadOnlyList<PlayerAction> legalActions)
+        {
+            if (legalActions.OfType<DeclareWinAction>().Any()) return GameText.CanWin;
+            return _faan.IsCompleteButShort ? FaanText.CompleteButShort(_faan.Faan, _faan.Minimum) : GameText.YourTurn;
+        }
 
         private static async Awaitable Pause(float seconds, CancellationToken cancellation)
         {

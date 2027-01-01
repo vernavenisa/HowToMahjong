@@ -47,7 +47,7 @@ namespace Mahjong.View
                 "Red, green and white dragon tiles. Every pung or kong of dragons earns faan.",
                 "R G P", "dragon", "dragons"),
             new GlossaryEntry("flower", "Flowers and seasons",
-                "Bonus tiles. When you draw one, it's set aside and you draw again. The ones that match your seat earn faan, and so does having none.",
+                "Bonus tiles. When you draw one, it's put to one side and you draw again. The ones that match your seat earn faan, and so does having none.",
                 "1234f 1234s", "flower", "flowers", "season", "seasons"),
             new GlossaryEntry("dealer", "Dealer",
                 "The player who goes first, always sitting East. They stay dealer if they win or if nobody does.",

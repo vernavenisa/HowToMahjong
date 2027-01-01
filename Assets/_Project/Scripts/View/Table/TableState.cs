@@ -14,6 +14,10 @@ namespace Mahjong.View
         public int Viewer { get; }
         public int WallRemaining { get; private set; }
         public Tile? LatestDiscard { get; private set; }
+
+        // The latest discard, while the viewer could still call it.
+        public Tile? ClaimableDiscard { get; private set; }
+        public int KongStreak { get; private set; }
         public Meld LatestMeld { get; private set; }
         public Tile? WinningTile { get; private set; }
         public Tile? HighlightedTile => WinningTile ?? LatestDiscard;
@@ -48,6 +52,8 @@ namespace Mahjong.View
                     ForgetDrawnTiles();
                     _players[discarded.Seat].Discard(discarded.Tile);
                     LatestDiscard = discarded.Tile;
+                    ClaimableDiscard = discarded.Seat == Viewer ? (Tile?)null : discarded.Tile;
+                    KongStreak = 0;
                     break;
                 case MeldMadeEvent made:
                     MakeMeld(made);
@@ -56,6 +62,7 @@ namespace Mahjong.View
                     ForgetDrawnTiles();
                     _players[upgraded.Seat].UpgradeMeld(upgraded.Previous, upgraded.Upgraded);
                     LatestMeld = upgraded.Upgraded;
+                    KongStreak++;
                     break;
                 case KongDeclaredEvent declared:
                     _kongSeat = declared.Seat;
@@ -69,6 +76,7 @@ namespace Mahjong.View
         private void Draw(TileDrawnEvent drawn)
         {
             ForgetDrawnTiles();
+            ClaimableDiscard = null;
             WallRemaining--;
             _players[drawn.Seat].Receive(1, drawn.Tile.HasValue ? new[] { drawn.Tile.Value } : Array.Empty<Tile>());
             _players[drawn.Seat].Drawn = drawn.Tile;
@@ -84,6 +92,8 @@ namespace Mahjong.View
                 LatestDiscard = null;
             }
 
+            ClaimableDiscard = null;
+            if (made.Meld.Size == MeldSizes.Kong) KongStreak++;
             _players[made.Seat].AddMeld(made.Meld, made.Meld.Size - (isClaimed ? 1 : 0));
             LatestMeld = made.Meld;
         }

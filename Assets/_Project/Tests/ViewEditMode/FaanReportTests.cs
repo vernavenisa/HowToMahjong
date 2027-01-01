@@ -116,6 +116,66 @@ namespace Mahjong.View.Tests
         }
 
         [Test]
+        public void NeverSaysAWinningHandIsTooSmall()
+        {
+            var coach = new FaanCoach(Options, Guide, 2);
+            var queue = new Queue<GameEvent>();
+            TableState state = null;
+            var complete = 0;
+            var hands = TestHands.Play(
+                60,
+                engine =>
+                {
+                    queue.Clear();
+                    engine.Subscribe(0, queue.Enqueue);
+                    state = new TableState(0, HongKongRules.SeatCount, 144);
+                },
+                engine =>
+                {
+                    while (queue.Count > 0) state.Apply(queue.Dequeue());
+                    if (engine.IsFinished || !engine.PendingSeats.Contains(0) || engine.GetView(0).Offered.HasValue || !state.Players[0].Drawn.HasValue) return;
+
+                    var report = coach.Report(state, engine.GetView(0).DealerSeat, Wind.East);
+                    var canWin = engine.LegalActions(0).OfType<DeclareWinAction>().Any();
+                    if (canWin || report.IsCompleteButShort) complete++;
+                    Assert.AreEqual(canWin, report.IsComplete && !report.IsCompleteButShort);
+                }).Count();
+
+            Assert.AreEqual(60, hands);
+            Assert.Greater(complete, 0);
+        }
+
+        [Test]
+        public void ADiscardIsGoneOnceTheNextTileIsDrawn()
+        {
+            var red = new TileKind(TileCategory.Dragon, 1);
+            var state = new TableState(0, HongKongRules.SeatCount, 144);
+            state.Apply(new TilesDealtEvent(0, new[] { new Tile(0, red), new Tile(1, red) }));
+            state.Apply(new TileDiscardedEvent(1, new Tile(2, red)));
+            state.Apply(new TileDrawnEvent(2, null, DrawSource.Front));
+            state.Apply(new TileDiscardedEvent(2, new Tile(3, red)));
+            var coach = new FaanCoach(Options, Guide, 2);
+
+            Assert.IsTrue(CanStillGetDragons(coach.Report(state, Dealer, Wind.East)));
+
+            state.Apply(new TileDrawnEvent(3, null, DrawSource.Front));
+
+            Assert.IsFalse(CanStillGetDragons(coach.Report(state, Dealer, Wind.East)));
+        }
+
+        [Test]
+        public void LongNewsIsCutShort()
+        {
+            var earned = new[] { ("Self-draw", 1), ("All chows", 1), ("Own flower", 1), ("Dragon pung", 1) };
+
+            Assert.AreEqual("New: Self-draw, +1 faan\nNew: All chows, +1 faan\nand 2 more", FaanText.News(earned));
+            Assert.AreEqual("New: Self-draw, +1 faan", FaanText.News(earned.Take(1).ToArray()));
+        }
+
+        private static bool CanStillGetDragons(FaanReport report) =>
+            report.RowsFor(PatternStatus.Close, true).Any(row => row.Id == HongKongPatterns.DragonSet);
+
+        [Test]
         public void FollowsEveryStepOfRealHands()
         {
             var coach = new FaanCoach(Options, Guide, 2);

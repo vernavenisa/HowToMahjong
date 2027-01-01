@@ -145,7 +145,7 @@ MonoBehaviour:
     <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.nine-gates
     <Name>k__BackingField: Nine gates
-    <Meaning>k__BackingField: Hidden 1112345678999, plus one more
+    <Meaning>k__BackingField: Hidden 1112345678999 in one suit, plus one more
     <Example>k__BackingField: 1112345678999d 5d
     <IsRare>k__BackingField: 1
   - <Id>k__BackingField: hk.great-winds

@@ -114,7 +114,7 @@ MonoBehaviour:
     - dragons
   - _id: flower
     _title: Flowers and seasons
-    _meaning: Bonus tiles. When you draw one, it's set aside and you draw again.
+    _meaning: Bonus tiles. When you draw one, it's put to one side and you draw again.
       The ones that match your seat earn faan, and so does having none.
     _example: 1234f 1234s
     _words:

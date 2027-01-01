@@ -34,7 +34,7 @@ namespace Mahjong.View
             new PatternEntry(HongKongPatterns.DoubleKongReplacement, "After two kongs", "Won with the extra tile from a second kong", "", true),
             new PatternEntry(HongKongPatterns.AllHonors, "All honors", "Only winds and dragons", "EEE SSS RRR GGG WW", true),
             new PatternEntry(HongKongPatterns.AllTerminals, "All terminals", "Only 1s and 9s", "111d 999d 111b 999c 11c", true),
-            new PatternEntry(HongKongPatterns.NineGates, "Nine gates", "Hidden 1112345678999, plus one more", "1112345678999d 5d", true),
+            new PatternEntry(HongKongPatterns.NineGates, "Nine gates", "Hidden 1112345678999 in one suit, plus one more", "1112345678999d 5d", true),
             new PatternEntry(HongKongPatterns.GreatWinds, "Great winds", "A set of each of the four winds", "EEE SSS WWW NNN", true),
             new PatternEntry(HongKongPatterns.FourKongs, "Four kongs", "Every set is a kong", "1111d 5555b 8888c EEEE 22d", true),
             new PatternEntry(HongKongPatterns.ThirteenOrphans, "Thirteen orphans", "Each 1, 9, wind and dragon, and one pair", "19d 19b 19c EESWN RGP", true),

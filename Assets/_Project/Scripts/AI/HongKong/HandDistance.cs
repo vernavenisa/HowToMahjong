@@ -15,7 +15,7 @@ namespace Mahjong.AI.HongKong
         private readonly SuitCosts _suitCosts = new SuitCosts();
         private readonly CostCache _honorCosts = new CostCache();
 
-        public int TilesAway(TileCounts counts, TileCounts obtainable, int setsNeeded, HandPlan plan)
+        public int TilesAway(TileCounts counts, TileCounts obtainable, int setsNeeded, HandPlan plan, bool needsPair = true)
         {
             var total = SetCosts.Nothing;
             for (var group = 0; group < GroupCount; group++)
@@ -23,7 +23,7 @@ namespace Mahjong.AI.HongKong
                 if (Allows(plan, group)) total = total.CombinedWith(CostsOf(counts, obtainable, group, plan.Shape, plan.RequiredHonors));
             }
 
-            return Math.Min(total[setsNeeded, 1], Impossible);
+            return Math.Min(total[setsNeeded, needsPair ? 1 : 0], Impossible);
         }
 
         public bool[] FindImprovements(TileCounts counts, TileCounts obtainable, int setsNeeded, HandPlan plan, int tilesAway)

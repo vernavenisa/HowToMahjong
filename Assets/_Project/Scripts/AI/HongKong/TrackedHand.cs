@@ -17,6 +17,10 @@ namespace Mahjong.AI.HongKong
         public Wind SeatWind { get; set; }
         public Wind RoundWind { get; set; }
         public bool IsDealer { get; set; }
+        public bool IsLastTile { get; set; }
+        public int KongStreak { get; set; }
+
+        // Before the dealer's first discard, or while it can still be called.
         public bool IsOpening { get; set; }
     }
 }

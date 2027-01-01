@@ -128,6 +128,67 @@ namespace Mahjong.Model.Tests
             Assert.AreEqual(1, progress.Faan);
         }
 
+        [TestCase("1d 3d 3d 3d 6d 7d 2b", "7d 8d 9d|5d 5d 5d", 3)]
+        [TestCase("4d 5d 2c 3c 3c 4c 5c 5c 5c 6c 6c", "7c 8c 9c", 3)]
+        public void MixedOneSuitNeedsItsHonorsToo(string tiles, string melds, int expected)
+        {
+            var hand = Hand(tiles, melds.Split('|').Select(Set).ToArray());
+
+            Assert.AreEqual(expected, Find(hand, HongKongPatterns.MixedOneSuit).TilesNeeded);
+        }
+
+        [Test]
+        public void MixedTerminalsNeedBothKinds() =>
+            Assert.AreEqual(8, Find(Hand("3d 3d 4d 6d 7d 8b W W N R R G P"), HongKongPatterns.MixedTerminals).TilesNeeded);
+
+        [Test]
+        public void TilesNeededMatchesTryingEveryHand()
+        {
+            const int farthestChecked = 6;
+            var random = new Random(7);
+            var checkedHands = 0;
+            for (var hand = 0; hand < 15; hand++)
+            {
+                var deck = Enumerable.Range(0, 34 * 4).Select(tile => TileCounts.KindAt(tile / 4)).Where(kind => kind.IsHonor || kind.Category == TileCategory.Dots || random.Next(4) == 0)
+                    .OrderBy(_ => random.Next()).ToArray();
+                var tracked = Hand("1d");
+                tracked.Concealed = deck.Take(13).ToArray();
+                tracked.Gone = deck.Skip(13).Take(30).ToArray();
+
+                var expected = FewestTilesForMixedOneSuit(tracked);
+                var actual = Find(tracked, HongKongPatterns.MixedOneSuit);
+                if (expected > farthestChecked) continue;
+
+                checkedHands++;
+                Assert.AreEqual(expected, actual.TilesNeeded, string.Join(" ", tracked.Concealed));
+            }
+
+            Assert.Greater(checkedHands, 5);
+        }
+
+        [Test]
+        public void CountsFaanFromHowTheTileWasDrawn()
+        {
+            var hand = Hand("1d 2d 3d 4d 5d 6d 2b 3b 4b R R", melds: Pung(TileCategory.Bamboo, 9));
+            hand.Bonus = new[] { new TileKind(TileCategory.Flower, 1) };
+            hand.Drawn = new TileKind(TileCategory.Dragon, 1);
+            hand.KongStreak = 1;
+            hand.IsLastTile = true;
+
+            Assert.AreEqual(3, _tracker.Track(hand).Faan);
+        }
+
+        [Test]
+        public void ADealtWinIsWorthTheLimit()
+        {
+            var hand = Hand("1d 2d 3d 4d 5d 6d 2b 3b 4b 7c 7c 7c R R");
+            hand.Drawn = new TileKind(TileCategory.Dragon, 1);
+            hand.IsDealer = true;
+            hand.IsOpening = true;
+
+            Assert.AreEqual(_options.LimitFaan, _tracker.Track(hand).Faan);
+        }
+
         [Test]
         public void AgreesWithTheScoringOnRealHands()
         {
@@ -201,13 +262,58 @@ namespace Mahjong.Model.Tests
                 SeatWind = me.SeatWind,
                 RoundWind = view.RoundWind,
                 IsDealer = view.Seat == setup.DealerSeat,
-                IsOpening = view.Players.All(player => player.Melds.Count == 0) && view.Players.Sum(player => player.Discards.Count) <= 1
+                IsOpening = view.Players.All(player => player.Melds.Count == 0)
+                    && view.Players.Sum(player => player.Discards.Count) <= (view.Offered.HasValue ? 1 : 0)
             };
         }
 
         private static readonly TileKind South = new TileKind(TileCategory.Wind, (int)Wind.South);
 
         private PatternProgress Find(TrackedHand hand, string id) => _tracker.Track(hand).Patterns.Single(pattern => pattern.Id == id);
+
+        // Tries every four sets and a pair from one suit and the honors.
+        private static int FewestTilesForMixedOneSuit(TrackedHand hand)
+        {
+            var held = TileCounts.From(hand.Concealed);
+            var seen = TileCounts.From(hand.Concealed.Concat(hand.Gone));
+            var honors = Enumerable.Range(TileCounts.FirstHonor, TileCounts.HonorCount).ToArray();
+            var best = int.MaxValue;
+            for (var suit = 0; suit < TileCounts.SuitCount; suit++)
+            {
+                var first = suit * TileCounts.RanksPerSuit;
+                var suited = Enumerable.Range(first, TileCounts.RanksPerSuit).ToArray();
+                var sets = suited.Concat(honors).Select(kind => new[] { kind, kind, kind })
+                    .Concat(suited.Take(7).Select(kind => new[] { kind, kind + 1, kind + 2 })).ToArray();
+                foreach (var pair in suited.Concat(honors)) Extend(new int[TileCounts.KindCount], new[] { pair, pair }, 0, 4);
+
+                void Extend(int[] used, int[] added, int from, int setsLeft)
+                {
+                    foreach (var kind in added) used[kind]++;
+                    if (added.All(kind => used[kind] <= held[kind] + 4 - seen[kind]))
+                    {
+                        if (setsLeft > 0)
+                        {
+                            for (var next = from; next < sets.Length; next++) Extend(used, sets[next], next, setsLeft - 1);
+                        }
+                        else if (honors.Any(kind => used[kind] > 0) && suited.Any(kind => used[kind] > 0))
+                        {
+                            best = Math.Min(best, Enumerable.Range(0, used.Length).Sum(kind => Math.Max(0, used[kind] - held[kind])));
+                        }
+                    }
+
+                    foreach (var kind in added) used[kind]--;
+                }
+            }
+
+            return best;
+        }
+
+        private static Meld Set(string tiles)
+        {
+            var kinds = tiles.Split(' ').Select(Parse).ToArray();
+            var type = kinds[0] == kinds[1] ? MeldType.Group : MeldType.Sequence;
+            return new Meld(type, kinds[0], kinds.Select((kind, index) => new Tile(300 + index, kind)).ToArray(), true, 1);
+        }
 
         private static Meld[] Pung(TileCategory category, int rank)
         {

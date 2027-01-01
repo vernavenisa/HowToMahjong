@@ -15,7 +15,8 @@ namespace Mahjong.View
 
         public int Faan => _progress.Faan;
         public int Minimum => _options.MinimumFaan;
-        public bool IsCompleteButShort => _progress.IsComplete && Faan < Minimum;
+        public bool IsComplete => _progress.IsComplete;
+        public bool IsCompleteButShort => IsComplete && Faan < Minimum;
         public float Share => Math.Min(1, (float)Faan / Minimum);
 
         public FaanReport(HandProgress progress, PatternGuide guide, HongKongOptions options)

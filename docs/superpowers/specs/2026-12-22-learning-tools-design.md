@@ -72,3 +72,8 @@ A tab on the left edge shows the current count, such as "2 of 3". Tapping it ope
 
 - Tests: every term has an explanation and valid example tiles, words are marked once and never inside other markup, speed blends smoothly, and preferences are remembered.
 - For the tray: on simulated hands, "You have it" must match what the scorer awards, and nothing marked impossible may ever be scored.
+
+## Known gaps to fix later
+
+- "All one suit" can show too few tiles needed when it is seven or more away, because the shared distance cache treats three copies of a tile as plenty.
+- The open tray hides the round panel, and part of the left player's discards.

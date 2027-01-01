@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -26,7 +25,7 @@ namespace Mahjong.View
         {
             if (earned.Count == 0) return;
 
-            _text.text = string.Join("\n", earned.Select(item => FaanText.Earned(item.Name, item.Faan)));
+            _text.text = FaanText.News(earned);
             _remaining = _showSeconds + _fadeSeconds;
             _group.alpha = 1;
             gameObject.SetActive(true);

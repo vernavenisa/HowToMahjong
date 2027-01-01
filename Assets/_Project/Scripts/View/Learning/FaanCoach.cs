@@ -41,13 +41,15 @@ namespace Mahjong.View
                 Melds = me.Melds,
                 Bonus = me.Bonus.Select(tile => tile.Kind).ToArray(),
                 OthersBonus = others.SelectMany(player => player.Bonus).Select(tile => tile.Kind).ToArray(),
-                Gone = discards.Where(tile => tile != state.LatestDiscard)
+                Gone = discards.Where(tile => tile != state.ClaimableDiscard)
                     .Concat(othersMelds.SelectMany(meld => meld.Tiles))
                     .Select(tile => tile.Kind).ToArray(),
                 SeatWind = (Wind)((state.Viewer - dealerSeat + seatCount) % seatCount + (int)Wind.East),
                 RoundWind = roundWind,
                 IsDealer = state.Viewer == dealerSeat,
-                IsOpening = discards.Length <= 1 && othersMelds.Length + me.Melds.Count == 0
+                IsLastTile = state.WallRemaining == 0,
+                KongStreak = state.KongStreak,
+                IsOpening = othersMelds.Length + me.Melds.Count == 0 && discards.Length <= (state.ClaimableDiscard.HasValue ? 1 : 0)
             };
         }
 

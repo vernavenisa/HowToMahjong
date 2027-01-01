@@ -30,6 +30,7 @@ namespace Mahjong.View
         public const string Done = "Done";
         public const string GotIt = "Got it";
         public const string Passed = "You passed.";
+        public const string CanWin = "You can win! Tap Mahjong, or discard a tile to keep playing.";
         public const string YourTurn = "Your turn. Tap a tile, then tap it again to discard.";
         public const string TapAgain = "Tap again to discard, or pick another tile.";
         public const string DrawTitle = "No one won this hand";
