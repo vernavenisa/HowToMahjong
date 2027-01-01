@@ -6,43 +6,114 @@ using UnityEngine;
 
 namespace Mahjong.View
 {
-    // A centered row of large tiles to look at or tap.
+    // A row of large tiles on the table, to look at or tap.
     public sealed class LessonTiles : MonoBehaviour
     {
+        [SerializeField] private TableSettings _settings;
         [SerializeField] private TileTheme _theme;
-        [SerializeField] private List<LessonTile> _tiles = new List<LessonTile>();
-        [SerializeField, Tooltip("Space between groups, as a share of a tile's width.")] private float _groupGap = 0.4f;
-        [SerializeField, Range(0.5f, 1), Tooltip("How much of its space each tile fills.")] private float _fill = 0.92f;
+        [SerializeField] private TileView _tilePrefab;
 
-        internal void Configure(TileTheme theme, LessonTile firstTile)
+        [Header("The row, in table units")]
+        [SerializeField, Tooltip("Smaller is closer to the player.")] private float _depth = -5.3f;
+        [SerializeField, Min(1)] private float _width = 24;
+        [SerializeField, Min(0.1f)] private float _largestTile = 3.4f;
+
+        [Header("Seconds")]
+        [SerializeField, Min(0)] private float _arriveSeconds = 0.35f;
+        [SerializeField, Min(0)] private float _turnSeconds = 0.7f;
+        [SerializeField, Min(0), Tooltip("How long a wrong tap stays marked.")] private float _wrongSeconds = 0.8f;
+
+        [Header("Marks")]
+        [SerializeField] private Color _right = new Color(0.72f, 0.92f, 0.55f);
+        [SerializeField] private Color _wrong = new Color(1f, 0.68f, 0.62f);
+
+        private readonly List<TileView> _tiles = new List<TileView>();
+        private TileMeshes _meshes;
+        private int[] _groupSizes;
+        private Action<int> _onTapped;
+        private TileView _wrongTile;
+        private float _wrongLeft;
+
+        internal void Configure(TableSettings settings, TileTheme theme, TileView tilePrefab)
         {
+            _settings = settings;
             _theme = theme;
-            _tiles = new List<LessonTile> { firstTile };
+            _tilePrefab = tilePrefab;
         }
 
-        public void Show(IReadOnlyList<IReadOnlyList<TileKind>> groups, bool isFaceDown, Action<int> onTapped)
-        {
-            var area = ((RectTransform)transform).rect;
-            var strip = new TileStrip(groups.Select(group => group.Count).ToArray(), area.width, area.height * _theme.FaceAspect, _groupGap);
-            var size = new Vector2(strip.TileWidth, strip.TileWidth / _theme.FaceAspect) * _fill;
-            var start = (area.width - strip.Length) / 2;
-            var count = groups.Sum(group => group.Count);
-            while (_tiles.Count < count) _tiles.Add(Instantiate(_tiles[0], transform));
-            for (var index = count; index < _tiles.Count; index++) _tiles[index].gameObject.SetActive(false);
+        private void Awake() => _meshes = new TileMeshes(_theme);
 
-            var next = 0;
-            for (var group = 0; group < groups.Count; group++)
+        private void OnDestroy() => _meshes.Clear();
+
+        public void Show(IReadOnlyList<IReadOnlyList<TileKind>> groups, bool isHidden, bool canTap, Action<int> onTapped)
+        {
+            ClearWrong();
+            _onTapped = onTapped;
+            _groupSizes = groups.Select(group => group.Count).ToArray();
+            var kinds = groups.SelectMany(group => group).ToArray();
+            var slots = Place(isHidden);
+            var materials = _theme.MaterialsFor(true);
+            while (_tiles.Count < kinds.Length) _tiles.Add(Create());
+
+            for (var index = 0; index < _tiles.Count; index++)
             {
-                for (var place = 0; place < groups[group].Count; place++)
-                {
-                    var index = next++;
-                    var left = start + strip.GroupLefts[group] + place * strip.TileWidth;
-                    var face = _theme.AreaOf(TileFaces.IndexOf(groups[group][place]));
-                    _tiles[index].Show(_theme.FaceSheet(true), face, left, size, isFaceDown, () => onTapped(index));
-                }
+                var view = _tiles[index];
+                view.gameObject.SetActive(index < kinds.Length);
+                if (index >= kinds.Length) continue;
+
+                var tile = new Tile(index, kinds[index]);
+                view.SetFace(tile, _meshes.For(tile), materials);
+                view.SetTint(null);
+                view.StartFrom(new Vector3(0, slots[index].Position.y, slots[index].Position.z));
+                view.MoveTo(slots[index], isHidden ? 0 : _arriveSeconds);
+                view.CanBeChosen = canTap;
             }
         }
 
-        public void Mark(int tile, LessonTap tap) => _tiles[tile].Mark(tap);
+        public void Clear() => Show(Array.Empty<IReadOnlyList<TileKind>>(), false, false, null);
+
+        public void TurnOver()
+        {
+            var slots = Place(false);
+            for (var index = 0; index < slots.Count; index++)
+            {
+                _tiles[index].CanBeChosen = false;
+                _tiles[index].MoveTo(slots[index], _turnSeconds);
+            }
+        }
+
+        public void Mark(int tile, LessonTap tap)
+        {
+            ClearWrong();
+            _tiles[tile].SetTint(tap == LessonTap.Right ? _right : _wrong);
+            if (tap == LessonTap.Right) return;
+
+            _wrongTile = _tiles[tile];
+            _wrongLeft = _wrongSeconds;
+        }
+
+        private void Update()
+        {
+            if (_wrongTile == null) return;
+
+            _wrongLeft -= Time.deltaTime;
+            if (_wrongLeft <= 0) ClearWrong();
+        }
+
+        private void ClearWrong()
+        {
+            if (_wrongTile != null) _wrongTile.SetTint(null);
+            _wrongTile = null;
+        }
+
+        private IReadOnlyList<TileSlot> Place(bool isHidden) =>
+            LessonTileRow.Place(_groupSizes, _settings.Measurements, _depth, _width, _largestTile, isHidden);
+
+        private TileView Create()
+        {
+            var view = Instantiate(_tilePrefab, transform);
+            view.Clicked += tapped => _onTapped?.Invoke(_tiles.IndexOf(tapped));
+            return view;
+        }
     }
 }

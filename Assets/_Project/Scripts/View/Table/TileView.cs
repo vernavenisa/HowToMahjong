@@ -58,13 +58,15 @@ namespace Mahjong.View
             _renderer.sharedMaterials = materials;
         }
 
-        public void SetHighlighted(bool isHighlighted)
+        public void SetHighlighted(bool isHighlighted) => SetTint(isHighlighted ? _highlight : (Color?)null);
+
+        public void SetTint(Color? color)
         {
             _tint ??= new MaterialPropertyBlock();
             _tint.Clear();
-            if (isHighlighted) _tint.SetColor(BaseColor, _highlight);
-            _renderer.SetPropertyBlock(isHighlighted ? _tint : null, FaceMaterial);
-            _renderer.SetPropertyBlock(isHighlighted ? _tint : null, BodyMaterial);
+            if (color.HasValue) _tint.SetColor(BaseColor, color.Value);
+            _renderer.SetPropertyBlock(color.HasValue ? _tint : null, FaceMaterial);
+            _renderer.SetPropertyBlock(color.HasValue ? _tint : null, BodyMaterial);
         }
 
         public void StartFrom(Vector3 position)

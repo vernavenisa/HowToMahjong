@@ -1,4 +1,5 @@
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using static Mahjong.View.Editor.InterfaceBuilder;
@@ -11,7 +12,6 @@ namespace Mahjong.View.Editor
         private const float Gap = 10;
         private const float TextSize = 17;
 
-        private static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
         private static readonly Vector2 TopMiddle = new Vector2(0.5f, 1);
 
         private static readonly Vector2 TitleArea = new Vector2(360, 44);
@@ -23,13 +23,9 @@ namespace Mahjong.View.Editor
 
         private static readonly Vector2 StepCard = new Vector2(540, 118);
         private const float StepTop = 54;
-        private static readonly Vector2 TilesArea = new Vector2(600, 88);
-        private const float TilesPlace = -34;
         private const float ButtonsPlace = 83;
         private static readonly Vector2 StepButton = new Vector2(100, 44);
         private static readonly Vector2 LeaveButton = new Vector2(120, 44);
-
-        private static readonly Color TileBack = new Color(0.13f, 0.47f, 0.33f);
 
         public static void AddContents(TableView table, TileTheme theme)
         {
@@ -111,7 +107,7 @@ namespace Mahjong.View.Editor
             Place((RectTransform)leave.transform, Vector2.one, new Vector2(-Edge, -Edge / 2), LeaveButton);
 
             var (text, prompt) = AddStepCard(area);
-            var tiles = AddTiles(area, theme);
+            var tiles = AddTiles(table, theme);
             var back = AddButton("Back", area);
             Place((RectTransform)back.transform, Vector2.zero, new Vector2(Edge, ButtonsPlace), StepButton);
             var next = AddButton("Next", area);
@@ -140,25 +136,13 @@ namespace Mahjong.View.Editor
             return (text, prompt);
         }
 
-        private static LessonTiles AddTiles(Transform area, TileTheme theme)
+        private static LessonTiles AddTiles(TableView table, TileTheme theme)
         {
-            var row = AddRect("Tiles", area);
-            Place(row, Middle, new Vector2(0, TilesPlace), TilesArea);
-
-            var tile = AddRect("Tile", row);
-            tile.anchorMin = new Vector2(0, 0.5f);
-            tile.anchorMax = new Vector2(0, 0.5f);
-            var face = tile.gameObject.AddComponent<RawImage>();
-            var button = tile.gameObject.AddComponent<Button>();
-            button.targetGraphic = face;
-            button.transition = Selectable.Transition.None;
-            var back = AddImage("Back", tile, TileBack, true);
-            Stretch(back.rectTransform);
-
-            var view = tile.gameObject.AddComponent<LessonTile>();
-            view.Configure(button, face, back);
-            var tiles = row.gameObject.AddComponent<LessonTiles>();
-            tiles.Configure(theme, view);
+            var tiles = new GameObject("Lesson Tiles").AddComponent<LessonTiles>();
+            tiles.transform.SetParent(table.transform, false);
+            tiles.Configure(
+                AssetDatabase.LoadAssetAtPath<TableSettings>(ProjectPaths.TableSettings), theme,
+                AssetDatabase.LoadAssetAtPath<TileView>(ProjectPaths.TilePrefab));
             return tiles;
         }
     }

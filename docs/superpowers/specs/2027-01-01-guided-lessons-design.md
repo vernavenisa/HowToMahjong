@@ -46,6 +46,7 @@ The user approves each phase's wording before it is built. Each phase has its ow
 - Next appears once the step is done. Back is always available.
 - Finished lessons are remembered on the device and can be repeated. Lessons without steps show as "Coming soon".
 - Tile letters and numbers are always shown in lessons, whatever the setting.
+- Lessons use the game's own 3D tiles, standing on the table. They are turned over and marked in place.
 - Wording lives in `Settings/Course.asset`.
 
 `LessonSession` is plain C# and decides what is right. The view only shows it.

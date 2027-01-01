@@ -59,7 +59,8 @@ namespace Mahjong.View
             var step = _session.Step;
             _place.text = LessonText.Place(_session.Lesson.Title, _session.StepNumber, _session.Lesson.Steps.Count);
             _text.text = step.Text;
-            _tiles.Show(_session.TileGroups, step.Activity == LessonActivity.TurnOver, OnTileTapped);
+            var isHidden = step.Activity == LessonActivity.TurnOver;
+            _tiles.Show(_session.TileGroups, isHidden, isHidden || step.Activity == LessonActivity.TapTiles, OnTileTapped);
             ShowTable(step);
 
             if (_session.CanGoBack) _back.Show(LessonText.Back, GoBack);
@@ -106,7 +107,8 @@ namespace Mahjong.View
             var result = _session.Tap(tile);
             if (result == LessonTap.Ignored) return;
 
-            _tiles.Mark(tile, result);
+            if (_session.Step.Activity == LessonActivity.TurnOver) _tiles.TurnOver();
+            else _tiles.Mark(tile, result);
             ShowProgress();
         }
 
@@ -123,6 +125,7 @@ namespace Mahjong.View
         {
             _session = null;
             _table.Clear();
+            _tiles.Clear();
             gameObject.SetActive(false);
             _onClosed(isFinished);
         }
