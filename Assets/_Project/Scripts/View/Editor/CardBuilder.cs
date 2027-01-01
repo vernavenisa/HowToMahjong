@@ -15,9 +15,10 @@ namespace Mahjong.View.Editor
 
         private static readonly Vector2 SettingsCard = new Vector2(380, 250);
         private static readonly Vector2 GlossaryCardSize = new Vector2(440, 270);
+        private static readonly Vector2 LeaveButtonSize = new Vector2(120, 44);
         private static readonly Vector2 OpenButtonSize = new Vector2(88, 44);
         private static readonly Color TrackColor = new Color(0.35f, 0.42f, 0.50f);
-        private static readonly Color ShadeColor = new Color(0, 0, 0, 0.6f);
+        public static readonly Color ShadeColor = new Color(0, 0, 0, 0.6f);
 
         public static GlossaryCard AddGlossaryCard(Transform canvas, TileTheme theme, GlossaryAsset glossary)
         {
@@ -61,7 +62,9 @@ namespace Mahjong.View.Editor
             var labels = AddToggle(card, new Vector2(Margin, -toggleTop), new Vector2(innerWidth, boxSize), GameText.TileLabels);
 
             var menu = root.AddComponent<SettingsMenu>();
-            menu.Configure(open, speed, labels, AddCloseButton(card));
+            var leave = AddButton("Leave", card);
+            Place((RectTransform)leave.transform, Vector2.zero, new Vector2(Margin, Margin / 2), LeaveButtonSize);
+            menu.Configure(open, speed, labels, AddCloseButton(card), leave);
             root.SetActive(false);
             return menu;
         }

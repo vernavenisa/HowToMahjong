@@ -17,6 +17,7 @@ namespace Mahjong.View.Editor
         private const float SideWidth = 200;
 
         private static readonly Vector2 HandCard = new Vector2(720, 350);
+        private static readonly Vector2 MatchButton = new Vector2(150, 44);
         private static readonly Vector2 MatchCard = new Vector2(360, 250);
         private static readonly Color HeadingColor = new Color(0.72f, 0.76f, 0.80f);
 
@@ -65,11 +66,13 @@ namespace Mahjong.View.Editor
             var title = AddTitle(card, innerWidth, TextAlignmentOptions.Center);
             var column = AddColumn("Standings", card, new Vector2(Margin, -tableTop), new Vector2(innerWidth, MatchCard.y - tableTop));
             var standings = AddTable("Places", column, StandingColumns, BodySize + 2);
-            var button = AddButton("Play Again", card);
-            Place((RectTransform)button.transform, new Vector2(0.5f, 0), new Vector2(0, Margin), new Vector2(SideWidth, ButtonSize.y));
+            var playAgain = AddButton("Play Again", card);
+            Place((RectTransform)playAgain.transform, new Vector2(1, 0), new Vector2(-Margin, Margin), MatchButton);
+            var leave = AddButton("Leave", card);
+            Place((RectTransform)leave.transform, Vector2.zero, new Vector2(Margin, Margin), MatchButton);
 
             var summary = root.AddComponent<MatchSummary>();
-            summary.Configure(title, standings, button);
+            summary.Configure(title, standings, playAgain, leave);
             root.SetActive(false);
             return summary;
         }

@@ -15,13 +15,14 @@ namespace Mahjong.View.Editor
         public const string TilePrefab = Prefabs + "/Tile.prefab";
         public const string TableSettings = Settings + "/TableSettings.asset";
         public const string TileTheme = Settings + "/TileTheme.asset";
-        public const string GameScene = Scenes + "/Game.unity";
 
         public const string Pacing = Settings + "/Pacing.asset";
         public const string Patterns = Settings + "/HongKongPatterns.asset";
         public const string Glossary = Settings + "/Glossary.asset";
+        public const string Course = Settings + "/Course.asset";
         public const string Profiles = Settings + "/Opponents";
 
+        public static string Scene(AppScreen screen) => $"{Scenes}/{screen}.unity";
         public static string Profile(string name) => $"{Profiles}/{name}.asset";
         public static string Material(string name) => $"{Materials}/{name}.mat";
     }

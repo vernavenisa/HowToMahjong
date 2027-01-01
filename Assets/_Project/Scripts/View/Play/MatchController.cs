@@ -88,9 +88,9 @@ namespace Mahjong.View
 
         private void LoadPreferences()
         {
-            _preferences = new Preferences(new DevicePreferenceStore(), _pacing.DefaultSpeed, _table.ShowLabels);
+            _preferences = Preferences.ForThisDevice(_pacing.DefaultSpeed);
             _preferences.Changed += ShowTileLabels;
-            _settings.Bind(_preferences);
+            _settings.Bind(_preferences, GoToStart);
             ShowTileLabels();
         }
 
@@ -99,6 +99,8 @@ namespace Mahjong.View
             _table.ShowLabels = _preferences.ShowTileLabels;
             _glossary.ShowLabels = _preferences.ShowTileLabels;
         }
+
+        private static void GoToStart() => AppScreens.Open(AppScreen.Start);
 
         private async Awaitable PlayMatch(CancellationToken cancellation)
         {
@@ -124,7 +126,7 @@ namespace Mahjong.View
                 await ShowResults(engine, match, cancellation);
             }
 
-            await _matchSummary.Show(Standings.TitleFor(ViewerSeat, match.Scores), Standings.Final(_names, match.Scores), cancellation);
+            await _matchSummary.Show(Standings.TitleFor(ViewerSeat, match.Scores), Standings.Final(_names, match.Scores), GoToStart, cancellation);
         }
 
         private async Awaitable PlayHand(

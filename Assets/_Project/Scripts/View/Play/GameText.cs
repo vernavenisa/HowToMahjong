@@ -28,6 +28,7 @@ namespace Mahjong.View
         public const string Faster = "Faster";
         public const string TileLabels = "Show numbers and letters on tiles";
         public const string Done = "Done";
+        public const string LeaveGame = "Leave game";
         public const string GotIt = "Got it";
         public const string Passed = "You passed.";
         public const string CanWin = "You can win! Tap Mahjong, or discard a tile to keep playing.";
