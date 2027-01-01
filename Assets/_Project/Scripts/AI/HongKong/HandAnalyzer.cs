@@ -12,9 +12,6 @@ namespace Mahjong.AI.HongKong
 
         private const int SelfDrawFaan = 1;
         private const int PlansToDetail = 6;
-        private const int PairsPerHand = 7;
-        private const int PairSize = 2;
-        private const int OrphansPerHand = 14;
 
         private readonly HongKongOptions _options;
         private readonly HongKongPlans _plans;
@@ -107,40 +104,10 @@ namespace Mahjong.AI.HongKong
         {
             switch (plan.Form)
             {
-                case HandForm.SevenPairs: return PairsAway(hand, obtainable);
-                case HandForm.ThirteenOrphans: return OrphansAway(hand, obtainable);
+                case HandForm.SevenPairs: return SpecialHands.PairsAway(hand, obtainable);
+                case HandForm.ThirteenOrphans: return SpecialHands.OrphansAway(hand, obtainable);
                 default: return _distance.TilesAway(hand, obtainable, SetsPerHand - situation.Melds.Count, plan);
             }
-        }
-
-        private static int PairsAway(TileCounts hand, TileCounts obtainable)
-        {
-            var kinds = 0;
-            var pairs = 0;
-            for (var index = 0; index < TileCounts.KindCount; index++)
-            {
-                if (hand[index] > 0 && obtainable[index] >= PairSize) kinds++;
-                if (hand[index] >= PairSize) pairs++;
-            }
-
-            return PairsPerHand - pairs + Math.Max(0, PairsPerHand - kinds);
-        }
-
-        private static int OrphansAway(TileCounts hand, TileCounts obtainable)
-        {
-            var kinds = 0;
-            var hasPair = false;
-            for (var index = 0; index < TileCounts.KindCount; index++)
-            {
-                var kind = TileCounts.KindAt(index);
-                if (!kind.IsTerminal && !kind.IsHonor) continue;
-                if (obtainable[index] == 0) return HandDistance.Impossible;
-
-                kinds += hand[index] > 0 ? 1 : 0;
-                hasPair |= hand[index] >= PairSize;
-            }
-
-            return OrphansPerHand - kinds - (hasPair ? 1 : 0);
         }
     }
 }

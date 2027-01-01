@@ -21,15 +21,19 @@ namespace Mahjong.View
         [SerializeField, Min(0), Tooltip("0 deals a different match every time.")] private int _seed = 0;
         [SerializeField] private PacingSettings _pacing;
         [SerializeField, Tooltip("What each scoring pattern is called and means.")] private PatternGuideAsset _patterns;
+        [SerializeField, Min(1), Tooltip("Tiles away at which a faan counts as almost there.")] private int _closeWithin = PatternTracker.DefaultCloseWithin;
         [SerializeField, Min(1), Tooltip("Phones run at 30 unless asked for more.")] private int _framesPerSecond = 60;
 
         [Header("Views")]
         [SerializeField] private TableView _table;
         [SerializeField] private HumanPlayer _human;
         [SerializeField, Tooltip("You, right, across, left.")] private PlayerPanel[] _panels;
-        [SerializeField] private CenterPanel _center;
+        [SerializeField] private RoundPanel _round;
         [SerializeField] private HandSummary _handSummary;
         [SerializeField] private MatchSummary _matchSummary;
+        [SerializeField] private SettingsMenu _settings;
+        [SerializeField] private GlossaryCard _glossary;
+        [SerializeField] private FaanTray _faanTray;
 
         private readonly Queue<GameEvent> _events = new Queue<GameEvent>();
         private readonly List<HandWonEvent> _wins = new List<HandWonEvent>();
@@ -39,26 +43,35 @@ namespace Mahjong.View
         private AiPlayer[] _players;
         private HongKongOptions _options;
         private PatternGuide _guide;
+        private Preferences _preferences;
+        private FaanCoach _coach;
+        private FaanReport _faan;
+        private MatchPosition _position;
 
         internal void Configure(
             Opponent[] opponents, PacingSettings pacing, TableView table, HumanPlayer human,
-            PlayerPanel[] panels, CenterPanel center, PatternGuideAsset patterns, HandSummary handSummary, MatchSummary matchSummary)
+            PlayerPanel[] panels, RoundPanel round, PatternGuideAsset patterns, HandSummary handSummary, MatchSummary matchSummary,
+            SettingsMenu settings, GlossaryCard glossary, FaanTray faanTray)
         {
             _opponents = opponents;
             _pacing = pacing;
             _table = table;
             _human = human;
             _panels = panels;
-            _center = center;
+            _round = round;
             _patterns = patterns;
             _handSummary = handSummary;
             _matchSummary = matchSummary;
+            _settings = settings;
+            _glossary = glossary;
+            _faanTray = faanTray;
         }
 
         private void Awake() => Application.targetFrameRate = _framesPerSecond;
 
         private async Awaitable Start()
         {
+            LoadPreferences();
             try
             {
                 while (true) await PlayMatch(destroyCancellationToken);
@@ -73,12 +86,27 @@ namespace Mahjong.View
             }
         }
 
+        private void LoadPreferences()
+        {
+            _preferences = new Preferences(new DevicePreferenceStore(), _pacing.DefaultSpeed, _table.ShowLabels);
+            _preferences.Changed += ShowTileLabels;
+            _settings.Bind(_preferences);
+            ShowTileLabels();
+        }
+
+        private void ShowTileLabels()
+        {
+            _table.ShowLabels = _preferences.ShowTileLabels;
+            _glossary.ShowLabels = _preferences.ShowTileLabels;
+        }
+
         private async Awaitable PlayMatch(CancellationToken cancellation)
         {
             var seed = _seed != 0 ? (ulong)_seed : (ulong)DateTime.UtcNow.Ticks;
             _options = new HongKongOptions(rounds: _rounds);
             _guide = _patterns.ToGuide();
             var rules = HongKongRules.Create(_options);
+            _coach = new FaanCoach(_options, _guide, _closeWithin);
             var match = new Match(rules, seed);
 
             _names = _opponents.Select(opponent => opponent.Name).Prepend(GameText.You).ToArray();
@@ -104,14 +132,18 @@ namespace Mahjong.View
         {
             _events.Clear();
             _wins.Clear();
+            _position = position;
+            _faan = null;
+            _faanTray.StartHand(_coach.NewHand());
             _table.Clear();
-            _human.ShowMessage(string.Empty);
-            _center.ShowRound(position.RoundWind);
+            _human.ShowMessage(GameText.DealerStarts(_names[position.DealerSeat]));
+            _round.ShowRound(position.RoundWind);
             ShowPanels(engine.GetView(ViewerSeat), scores);
 
             engine.Subscribe(ViewerSeat, _events.Enqueue);
             engine.Start();
             await PlayEvents(cancellation);
+            ShowFaan();
 
             while (!engine.IsFinished)
             {
@@ -133,8 +165,8 @@ namespace Mahjong.View
                 if (isTurn) ShowPlaying(seat);
 
                 var action = seat == ViewerSeat
-                    ? await _human.Decide(engine.LegalActions(seat), view.Offered, cancellation)
-                    : await Think(_players[seat], view, engine.LegalActions(seat), isTurn ? _pacing.TurnPause : 0, cancellation);
+                    ? await _human.Decide(engine.LegalActions(seat), view.Offered, TurnMessage(engine.LegalActions(seat)), cancellation)
+                    : await Think(_players[seat], view, engine.LegalActions(seat), isTurn ? _pacing.TurnPauseAt(_preferences.Speed) : 0, cancellation);
 
                 if (seat == ViewerSeat && !isTurn && !(action is PassAction)) claim = action;
                 engine.Submit(action);
@@ -165,16 +197,30 @@ namespace Mahjong.View
             {
                 var gameEvent = _events.Dequeue();
                 var caller = CallerOf(gameEvent);
-                var beats = _pacing.BeatsFor(gameEvent, caller == ViewerSeat);
+                var beats = _pacing.BeatsFor(gameEvent, caller == ViewerSeat, _preferences.Speed);
 
                 ShowCall(gameEvent, caller);
                 await Pause(beats.Announce, cancellation);
 
                 _state.Apply(gameEvent);
                 _table.Show(_state, beats.Move);
-                _center.ShowTilesLeft(_state.WallRemaining);
+                _round.ShowTilesLeft(_state.WallRemaining);
+                if (_faan != null && !(gameEvent is HandWonEvent)) ShowFaan();
                 await Pause(beats.Move + beats.Hold, cancellation);
             }
+        }
+
+        // Starts once the deal is over, so only faan earned during play is announced.
+        private void ShowFaan()
+        {
+            _faan = _coach.Report(_state, _position.DealerSeat, _position.RoundWind);
+            _faanTray.Show(_faan);
+        }
+
+        private string TurnMessage(IReadOnlyList<PlayerAction> legalActions)
+        {
+            if (legalActions.OfType<DeclareWinAction>().Any()) return GameText.CanWin;
+            return _faan.IsCompleteButShort ? FaanText.CompleteButShort(_faan.Faan, _faan.Minimum) : GameText.YourTurn;
         }
 
         private static async Awaitable Pause(float seconds, CancellationToken cancellation)
@@ -209,7 +255,7 @@ namespace Mahjong.View
                 if (_lostClaim && caller != ViewerSeat) _human.ShowMessage(GameText.TookPriority(_names[caller], GameText.Win));
             }
 
-            if (gameEvent is MeldMadeEvent made && made.Meld.ClaimedFrom.HasValue && caller != ViewerSeat) ExplainClaim(made);
+            if (gameEvent is MeldMadeEvent made && made.Meld.ClaimedFrom.HasValue) ExplainClaim(made);
         }
 
         private static string CallName(GameEvent gameEvent)
@@ -226,7 +272,7 @@ namespace Mahjong.View
         private void ExplainClaim(MeldMadeEvent made)
         {
             var call = GameText.NameOf(made.Meld);
-            _human.ShowMessage(_lostClaim
+            _human.ShowMessage(_lostClaim && made.Seat != ViewerSeat
                 ? GameText.TookPriority(_names[made.Seat], call)
                 : GameText.Called(_names[made.Seat], call, _names[made.Meld.ClaimedFrom.Value], _state.LatestDiscard.Value.Kind));
             _lostClaim = false;

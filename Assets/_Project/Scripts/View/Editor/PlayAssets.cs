@@ -14,6 +14,7 @@ namespace Mahjong.View.Editor
         {
             AssetFactory.LoadOrCreate(ProjectPaths.Pacing, ScriptableObject.CreateInstance<PacingSettings>);
             AssetFactory.LoadOrCreate(ProjectPaths.Patterns, CreatePatternGuide);
+            AssetFactory.LoadOrCreate(ProjectPaths.Glossary, CreateGlossary);
             EnsureProfile(Beginner, AiProfiles.Beginner);
             EnsureProfile(Casual, AiProfiles.Casual);
             EnsureProfile(Experienced, AiProfiles.Experienced);
@@ -22,6 +23,8 @@ namespace Mahjong.View.Editor
         public static PacingSettings LoadPacing() => AssetDatabase.LoadAssetAtPath<PacingSettings>(ProjectPaths.Pacing);
 
         public static PatternGuideAsset LoadPatterns() => AssetDatabase.LoadAssetAtPath<PatternGuideAsset>(ProjectPaths.Patterns);
+
+        public static GlossaryAsset LoadGlossary() => AssetDatabase.LoadAssetAtPath<GlossaryAsset>(ProjectPaths.Glossary);
 
         public static Opponent[] CreateOpponents()
         {
@@ -34,6 +37,13 @@ namespace Mahjong.View.Editor
             var guide = ScriptableObject.CreateInstance<PatternGuideAsset>();
             guide.Configure(HongKongPatternText.Entries);
             return guide;
+        }
+
+        private static GlossaryAsset CreateGlossary()
+        {
+            var glossary = ScriptableObject.CreateInstance<GlossaryAsset>();
+            glossary.Configure(GlossaryText.Entries);
+            return glossary;
         }
 
         private static void EnsureProfile(string name, AiProfile profile) =>

@@ -21,7 +21,18 @@ namespace Mahjong.View
         private TileMeshes _meshes;
         private Material[] _materials;
 
-        public bool ShowLabels => _showLabels;
+        public bool ShowLabels
+        {
+            get => _showLabels;
+            set
+            {
+                if (_showLabels == value) return;
+
+                _showLabels = value;
+                _materials = _theme.MaterialsFor(value);
+                foreach (var view in _tiles.Values) view.SetFace(view.Tile, _meshes.For(view.Tile), _materials);
+            }
+        }
 
         public event Action<Tile> TileClicked;
 

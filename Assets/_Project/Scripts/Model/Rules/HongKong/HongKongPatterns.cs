@@ -83,6 +83,16 @@ namespace Mahjong.Model.HongKong
 
         public static IReadOnlyList<string> AllIds { get; } = Definitions.Select(definition => definition.Id).ToArray();
 
+        public static int FaanOf(string id) => Find(id).Faan;
+
+        // A limit pattern is worth the most faan the options allow.
+        public static bool IsLimit(string id) => Find(id).IsLimit;
+
+        // Patterns that are not counted again when this one is scored.
+        public static IReadOnlyList<string> IncludedIn(string id) => Find(id).Includes;
+
+        private static PatternDefinition Find(string id) => Definitions.Single(definition => definition.Id == id);
+
         private static bool IsAll(HandReading reading, MeldType type) =>
             reading.Form == HandForm.Standard && reading.Sets.All(set => set.Type == type);
 

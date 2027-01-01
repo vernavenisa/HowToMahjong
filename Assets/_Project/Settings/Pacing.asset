@@ -12,16 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51f8125820b0342e4baa105f8a80efb8, type: 3}
   m_Name: Pacing
   m_EditorClassIdentifier: Mahjong.View::Mahjong.View.PacingSettings
-  _speed: 0
-  _relaxed:
-    _pauseScale: 2
-    _moveScale: 1.6
-  _normal:
-    _pauseScale: 1
-    _moveScale: 1
-  _quick:
-    _pauseScale: 0.5
-    _moveScale: 0.7
+  _slowest:
+    _pauseScale: 3
+    _moveScale: 2
+  _fastest:
+    _pauseScale: 0.4
+    _moveScale: 0.6
+  _defaultSpeed: 0.2
   _turnPause: 0.3
   _timings:
     _chow:

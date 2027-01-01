@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mahjong.View
 {
-    public sealed class CenterPanel : MonoBehaviour
+    public sealed class RoundPanel : MonoBehaviour
     {
         [SerializeField] private TMP_Text _round;
         [SerializeField] private TMP_Text _tilesLeft;

@@ -31,6 +31,22 @@ namespace Mahjong.View.Tests
         }
 
         [Test]
+        public void OffersNameTheCalls() => Assert.AreEqual(
+            "Claim the 5 of dots? You can call kong or pung.",
+            GameText.Offer(new TileKind(TileCategory.Dots, 5), new[] { GameText.Kong, GameText.Pung }));
+
+        [Test]
+        public void TellsWhatHappened()
+        {
+            var tile = new TileKind(TileCategory.Dots, 5);
+
+            Assert.AreEqual("You call pung with Mei's 5 of dots.", GameText.Called(GameText.You, "Pung", "Mei", tile));
+            Assert.AreEqual("Pung!", GameText.Shouted(GameText.Pung));
+            Assert.AreEqual("Kai is the dealer and goes first.", GameText.DealerStarts("Kai"));
+            Assert.AreEqual("You are the dealer and go first.", GameText.DealerStarts(GameText.You));
+        }
+
+        [Test]
         public void SignsPointChanges()
         {
             Assert.AreEqual("+8", GameText.Signed(8));

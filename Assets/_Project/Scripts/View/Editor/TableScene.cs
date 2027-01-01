@@ -1,5 +1,4 @@
 using System.Linq;
-using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -26,12 +25,6 @@ namespace Mahjong.View.Editor
         private static readonly Vector3 FeltCenter = new Vector3(0, -0.25f, -1.2f);
         private static readonly Vector3 FeltSize = new Vector3(30, 0.5f, 21);
         private static readonly Vector3 CenterSize = new Vector3(9.6f, 0.04f, 2.8f);
-        private static readonly Color TableText = new Color(0.88f, 0.94f, 0.88f);
-        private static readonly Vector3 RoundTextPosition = new Vector3(0, 0.05f, 0.5f);
-        private static readonly Vector3 TilesLeftPosition = new Vector3(0, 0.05f, -0.6f);
-        private static readonly Vector2 TableTextArea = new Vector2(9, 1.4f);
-        private const float RoundTextSize = 10;
-        private const float TilesLeftSize = 7;
         private const float RailWidth = 0.9f;
         private const float RailHeight = 0.9f;
 
@@ -60,42 +53,25 @@ namespace Mahjong.View.Editor
 
         private static void AddGame(TableView table, TileTheme theme)
         {
-            var canvas = InterfaceBuilder.CreateCanvas();
-            var panels = InterfaceBuilder.AddPlayerPanels(canvas);
-            var actionBar = InterfaceBuilder.AddActionBar(canvas);
-            var prompt = InterfaceBuilder.AddPrompt(canvas);
-            var handSummary = ResultsBuilder.AddHandSummary(canvas, theme);
+            var safeArea = InterfaceBuilder.CreateCanvas();
+            var canvas = safeArea.parent;
+            var glossary = CardBuilder.AddGlossaryCard(canvas, theme, PlayAssets.LoadGlossary());
+            var panels = InterfaceBuilder.AddPlayerPanels(safeArea);
+            var actionBar = InterfaceBuilder.AddActionBar(safeArea);
+            var message = InterfaceBuilder.AddMessageBanner(safeArea, glossary);
+            var round = InterfaceBuilder.AddRoundPanel(safeArea);
+            var faanTray = TrayBuilder.AddFaanTray(safeArea, glossary);
+            var handSummary = ResultsBuilder.AddHandSummary(canvas, theme, glossary);
             var matchSummary = ResultsBuilder.AddMatchSummary(canvas);
+            var settings = CardBuilder.AddSettings(canvas, safeArea);
+            glossary.transform.SetAsLastSibling();
 
             var game = new GameObject("Game");
             var human = game.AddComponent<HumanPlayer>();
-            human.Configure(table, actionBar, prompt);
+            human.Configure(table, actionBar, message);
             game.AddComponent<MatchController>().Configure(
-                PlayAssets.CreateOpponents(), PlayAssets.LoadPacing(), table, human, panels, AddCenterPanel(table.transform),
-                PlayAssets.LoadPatterns(), handSummary, matchSummary);
-        }
-
-        private static CenterPanel AddCenterPanel(Transform table)
-        {
-            var panel = new GameObject("Center Panel").AddComponent<CenterPanel>();
-            panel.transform.SetParent(table, false);
-            panel.Configure(
-                AddTableText("Round", panel.transform, RoundTextPosition, RoundTextSize),
-                AddTableText("Tiles Left", panel.transform, TilesLeftPosition, TilesLeftSize));
-            return panel;
-        }
-
-        private static TMP_Text AddTableText(string name, Transform parent, Vector3 position, float size)
-        {
-            var text = new GameObject(name).AddComponent<TextMeshPro>();
-            text.transform.SetParent(parent, false);
-            text.transform.localPosition = position;
-            text.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            text.rectTransform.sizeDelta = TableTextArea;
-            text.fontSize = size;
-            text.alignment = TextAlignmentOptions.Center;
-            text.color = TableText;
-            return text;
+                PlayAssets.CreateOpponents(), PlayAssets.LoadPacing(), table, human, panels, round,
+                PlayAssets.LoadPatterns(), handSummary, matchSummary, settings, glossary, faanTray);
         }
 
         private static void AddCamera(TableSettings settings)
