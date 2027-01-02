@@ -22,6 +22,8 @@ namespace Mahjong.View
             _showTileLabels = store.Get(TileLabelsKey, ToNumber(defaultShowTileLabels)) > 0;
         }
 
+        public static Preferences ForThisDevice(float defaultSpeed) => new Preferences(new DevicePreferenceStore(), defaultSpeed, true);
+
         // From 0, the slowest, to 1, the fastest.
         public float Speed
         {

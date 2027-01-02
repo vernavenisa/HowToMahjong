@@ -1,4 +1,5 @@
-using System.Linq;
+using System;
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -28,7 +29,8 @@ namespace Mahjong.View.Editor
         private const float RailWidth = 0.9f;
         private const float RailHeight = 0.9f;
 
-        public static void Create()
+        // Every screen has the table in it, with its own contents on top.
+        public static void Create(AppScreen screen, Action<TableView, TileTheme> addContents)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -44,34 +46,10 @@ namespace Mahjong.View.Editor
             AddCamera(settings);
             AddLight();
             var table = AddTable(settings, theme, tilePrefab);
-            AddGame(table, theme);
+            addContents(table, theme);
 
-            System.IO.Directory.CreateDirectory(ProjectPaths.Scenes);
-            EditorSceneManager.SaveScene(scene, ProjectPaths.GameScene);
-            AddToBuild();
-        }
-
-        private static void AddGame(TableView table, TileTheme theme)
-        {
-            var safeArea = InterfaceBuilder.CreateCanvas();
-            var canvas = safeArea.parent;
-            var glossary = CardBuilder.AddGlossaryCard(canvas, theme, PlayAssets.LoadGlossary());
-            var panels = InterfaceBuilder.AddPlayerPanels(safeArea);
-            var actionBar = InterfaceBuilder.AddActionBar(safeArea);
-            var message = InterfaceBuilder.AddMessageBanner(safeArea, glossary);
-            var round = InterfaceBuilder.AddRoundPanel(safeArea);
-            var faanTray = TrayBuilder.AddFaanTray(safeArea, glossary);
-            var handSummary = ResultsBuilder.AddHandSummary(canvas, theme, glossary);
-            var matchSummary = ResultsBuilder.AddMatchSummary(canvas);
-            var settings = CardBuilder.AddSettings(canvas, safeArea);
-            glossary.transform.SetAsLastSibling();
-
-            var game = new GameObject("Game");
-            var human = game.AddComponent<HumanPlayer>();
-            human.Configure(table, actionBar, message);
-            game.AddComponent<MatchController>().Configure(
-                PlayAssets.CreateOpponents(), PlayAssets.LoadPacing(), table, human, panels, round,
-                PlayAssets.LoadPatterns(), handSummary, matchSummary, settings, glossary, faanTray);
+            Directory.CreateDirectory(ProjectPaths.Scenes);
+            EditorSceneManager.SaveScene(scene, ProjectPaths.Scene(screen));
         }
 
         private static void AddCamera(TableSettings settings)
@@ -124,17 +102,11 @@ namespace Mahjong.View.Editor
         {
             var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
             block.name = name;
-            Object.DestroyImmediate(block.GetComponent<Collider>());
+            UnityEngine.Object.DestroyImmediate(block.GetComponent<Collider>());
             block.transform.SetParent(parent, false);
             block.transform.localPosition = position;
             block.transform.localScale = size;
             block.GetComponent<MeshRenderer>().sharedMaterial = material;
-        }
-
-        private static void AddToBuild()
-        {
-            var others = EditorBuildSettings.scenes.Where(scene => scene.path != ProjectPaths.GameScene);
-            EditorBuildSettings.scenes = others.Prepend(new EditorBuildSettingsScene(ProjectPaths.GameScene, true)).ToArray();
         }
     }
 }

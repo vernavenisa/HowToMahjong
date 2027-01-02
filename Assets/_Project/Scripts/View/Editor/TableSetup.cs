@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using TMPro;
@@ -15,6 +16,14 @@ namespace Mahjong.View.Editor
         private const string TextSettingsFilter = "t:TMP_Settings";
         private const int SmoothEdgeSamples = 4;
 
+        // In the order the app needs them: the first one opens.
+        private static readonly (AppScreen Screen, Action<TableView, TileTheme> AddContents)[] Scenes =
+        {
+            (AppScreen.Start, StartScene.AddContents),
+            (AppScreen.Learn, LearnScene.AddContents),
+            (AppScreen.Game, GameScene.AddContents)
+        };
+
         [MenuItem(SetUpMenu)]
         private static void SetUp()
         {
@@ -25,34 +34,37 @@ namespace Mahjong.View.Editor
             TileAssets.EnsurePrefab(theme);
             PlayAssets.EnsureAll();
 
-            if (File.Exists(ProjectPaths.GameScene))
-            {
-                EditorSceneManager.OpenScene(ProjectPaths.GameScene);
-            }
-            else
+            if (!Scenes.Any(scene => File.Exists(ProjectPaths.Scene(scene.Screen))))
             {
                 UseLandscape();
                 SharpenRendering();
-                TableScene.Create();
             }
 
+            foreach (var (screen, addContents) in Scenes)
+            {
+                if (!File.Exists(ProjectPaths.Scene(screen))) TableScene.Create(screen, addContents);
+            }
+
+            AddToBuild();
+            EditorSceneManager.OpenScene(ProjectPaths.Scene(AppScreen.Start));
             AssetDatabase.SaveAssets();
 
-            Debug.Log("The mahjong table is ready. Press Play to start a match.");
+            Debug.Log("The mahjong table is ready. Press Play to open the start page.");
         }
 
         [MenuItem(RebuildMenu)]
         private static void Rebuild()
         {
-            const string question = "This replaces the table scene, tile prefab, materials, opponents, pacing, scoring text, glossary and table settings. Any changes you made to them will be lost.";
+            const string question = "This replaces the start, learn and game scenes, tile prefab, materials, opponents, pacing, scoring text, glossary, lessons and table settings. Any changes you made to them will be lost.";
             if (!CanStart() || !EditorUtility.DisplayDialog("Rebuild the table?", question, "Rebuild", "Cancel")) return;
 
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var generated = new[]
+            var generated = Scenes.Select(scene => ProjectPaths.Scene(scene.Screen)).Concat(new[]
             {
-                ProjectPaths.GameScene, ProjectPaths.TilePrefab, ProjectPaths.TileTheme, ProjectPaths.TableSettings,
-                ProjectPaths.TileMesh, ProjectPaths.Materials, ProjectPaths.Pacing, ProjectPaths.Patterns, ProjectPaths.Glossary, ProjectPaths.Profiles
-            };
+                ProjectPaths.TilePrefab, ProjectPaths.TileTheme, ProjectPaths.TableSettings,
+                ProjectPaths.TileMesh, ProjectPaths.Materials, ProjectPaths.Pacing, ProjectPaths.Patterns, ProjectPaths.Glossary, ProjectPaths.Course,
+                ProjectPaths.Profiles
+            });
             foreach (var path in generated) AssetDatabase.DeleteAsset(path);
             SetUp();
         }
@@ -103,6 +115,13 @@ namespace Mahjong.View.Editor
             AssetDatabase.importPackageCompleted -= ContinueAfterImport;
             AssetDatabase.importPackageCancelled -= StopWaiting;
             AssetDatabase.importPackageFailed -= ReportFailedImport;
+        }
+
+        private static void AddToBuild()
+        {
+            var paths = Scenes.Select(scene => ProjectPaths.Scene(scene.Screen)).ToArray();
+            var others = EditorBuildSettings.scenes.Where(scene => !paths.Contains(scene.path));
+            EditorBuildSettings.scenes = paths.Select(path => new EditorBuildSettingsScene(path, true)).Concat(others).ToArray();
         }
 
         private static void UseLandscape()

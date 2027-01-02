@@ -22,7 +22,6 @@ namespace Mahjong.View
         [SerializeField] private PacingSettings _pacing;
         [SerializeField, Tooltip("What each scoring pattern is called and means.")] private PatternGuideAsset _patterns;
         [SerializeField, Min(1), Tooltip("Tiles away at which a faan counts as almost there.")] private int _closeWithin = PatternTracker.DefaultCloseWithin;
-        [SerializeField, Min(1), Tooltip("Phones run at 30 unless asked for more.")] private int _framesPerSecond = 60;
 
         [Header("Views")]
         [SerializeField] private TableView _table;
@@ -67,8 +66,6 @@ namespace Mahjong.View
             _faanTray = faanTray;
         }
 
-        private void Awake() => Application.targetFrameRate = _framesPerSecond;
-
         private async Awaitable Start()
         {
             LoadPreferences();
@@ -88,9 +85,9 @@ namespace Mahjong.View
 
         private void LoadPreferences()
         {
-            _preferences = new Preferences(new DevicePreferenceStore(), _pacing.DefaultSpeed, _table.ShowLabels);
+            _preferences = Preferences.ForThisDevice(_pacing.DefaultSpeed);
             _preferences.Changed += ShowTileLabels;
-            _settings.Bind(_preferences);
+            _settings.Bind(_preferences, GoToStart);
             ShowTileLabels();
         }
 
@@ -99,6 +96,8 @@ namespace Mahjong.View
             _table.ShowLabels = _preferences.ShowTileLabels;
             _glossary.ShowLabels = _preferences.ShowTileLabels;
         }
+
+        private static void GoToStart() => AppScreens.Open(AppScreen.Start);
 
         private async Awaitable PlayMatch(CancellationToken cancellation)
         {
@@ -124,7 +123,7 @@ namespace Mahjong.View
                 await ShowResults(engine, match, cancellation);
             }
 
-            await _matchSummary.Show(Standings.TitleFor(ViewerSeat, match.Scores), Standings.Final(_names, match.Scores), cancellation);
+            await _matchSummary.Show(Standings.TitleFor(ViewerSeat, match.Scores), Standings.Final(_names, match.Scores), GoToStart, cancellation);
         }
 
         private async Awaitable PlayHand(

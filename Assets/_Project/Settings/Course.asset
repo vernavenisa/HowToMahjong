@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65f82df12ca024496b41851ebc89f4a3, type: 3}
+  m_Name: Course
+  m_EditorClassIdentifier: Mahjong.View::Mahjong.View.CourseAsset
+  _parts:
+  - _title: 'Part 1: Before you play'
+    _lessons:
+    - _id: what-mahjong-is
+      _title: What mahjong is
+      _steps:
+      - _text: Mahjong is a game for four players. Everyone plays for themselves.
+        _activity: 0
+        _prompt: 
+        _praise: 
+        _tiles: 
+        _wanted: 
+        _table: 1
+      - _text: There are many styles. You'll be learning Hong Kong style.
+        _activity: 0
+        _prompt: 
+        _praise: 
+        _tiles: 
+        _wanted: 
+        _table: 1
+      - _text: Each player has a hand of tiles that only they can see.
+        _activity: 3
+        _prompt: Tap your hand.
+        _praise: These tiles are yours. Everyone else only sees their backs.
+        _tiles: 
+        _wanted: 
+        _table: 1
+      - _text: On your turn, you usually draw a tile, then discard one you don't
+          need.
+        _activity: 0
+        _prompt: 
+        _praise: 
+        _tiles: 
+        _wanted: 
+        _table: 2
+      - _text: Little by little, your tiles start to fit together. The first player
+          to complete a hand wins.
+        _activity: 0
+        _prompt: 
+        _praise: 
+        _tiles: 
+        _wanted: 
+        _table: 3
+      - _text: If you've played rummy, this will feel familiar. Next, let's meet
+          the tiles.
+        _activity: 0
+        _prompt: 
+        _praise: 
+        _tiles: 
+        _wanted: 
+        _table: 3
+    - _id: meet-the-tiles
+      _title: Meet the tiles
+      _steps:
+      - _text: 'This is a tile. It''s a bit like a playing card: a picture on one
+          side, and a plain back so nobody else can see it.'
+        _activity: 2
+        _prompt: Tap to turn it over.
+        _praise: There it is. This one is the 5 of dots.
+        _tiles: 5d
+        _wanted: 
+        _table: 0
+      - _text: Most tiles belong to one of three suits. In each suit, the tiles go
+          from 1 to 9.
+        _activity: 0
+        _prompt: 
+        _praise: 
+        _tiles: 123456789d
+        _wanted: 
+        _table: 0
+      - _text: This suit is dots. Count the circles to read the number.
+        _activity: 1
+        _prompt: Tap the 5 of dots.
+        _praise: 'That''s it: five circles.'
+        _tiles: 2356d
+        _wanted: 5d
+        _table: 0
+      - _text: 'This suit is bamboo. Count the sticks. The 1 is special: it''s a
+          bird.'
+        _activity: 1
+        _prompt: Tap the 1 of bamboo.
+        _praise: Yes, the bird is the 1.
+        _tiles: 4168b
+        _wanted: 1b
+        _table: 0
+      - _text: This suit is characters. The top symbol is the number in Chinese.
+          The small number in the corner helps while you're learning.
+        _activity: 1
+        _prompt: Tap the 3 of characters.
+        _praise: That's right. In Chinese, 3 is three lines.
+        _tiles: 1537c
+        _wanted: 3c
+        _table: 0
+      - _text: 'These are the winds: east, south, west and north. They have no numbers.
+          The corner letter shows which is which.'
+        _activity: 1
+        _prompt: Tap the east wind.
+        _praise: That's the east wind.
+        _tiles: SENW
+        _wanted: E
+        _table: 0
+      - _text: 'These are the dragons: red, green and white. On our tiles, the white
+          dragon is a blue frame.'
+        _activity: 1
+        _prompt: Tap the white dragon.
+        _praise: Yes, the blue frame is the white dragon.
+        _tiles: RPG
+        _wanted: P
+        _table: 0
+      - _text: There are four copies of every tile you've met so far.
+        _activity: 0
+        _prompt: 
+        _praise: 
+        _tiles: 5555d
+        _wanted: 
+        _table: 0
+      - _text: You'll also see flowers and seasons. They're bonus tiles, with only
+          one of each. We'll come back to them later.
+        _activity: 0
+        _prompt: 
+        _praise: 
+        _tiles: 1234f 1234s
+        _wanted: 
+        _table: 0
+      - _text: Let's check what you remember.
+        _activity: 1
+        _prompt: Tap all three bamboo tiles.
+        _praise: You found all three. You know your tiles!
+        _tiles: 3d 6b E 1b 7c 9b R
+        _wanted: 6b 1b 9b
+        _table: 0
+    - _id: set-the-table
+      _title: Set the table
+      _steps: []
+    - _id: the-deal
+      _title: The deal
+      _steps: []
+  - _title: 'Part 2: Making a hand'
+    _lessons:
+    - _id: the-goal
+      _title: The goal
+      _steps: []
+    - _id: building-sets
+      _title: Building sets
+      _steps: []
+  - _title: 'Part 3: Playing'
+    _lessons:
+    - _id: taking-a-turn
+      _title: Taking a turn
+      _steps: []
+    - _id: calling
+      _title: Calling
+      _steps: []
+    - _id: winning
+      _title: Winning
+      _steps: []
+  - _title: 'Part 4: Faan'
+    _lessons:
+    - _id: why-faan-matter
+      _title: Why faan matter
+      _steps: []
+    - _id: guided-hand
+      _title: A full guided hand
+      _steps: []
