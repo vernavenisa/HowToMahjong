@@ -107,7 +107,8 @@ namespace Mahjong.View
             var isMoving = _elapsed < _moveSeconds;
             _elapsed = Mathf.Min(_elapsed + Time.deltaTime, _moveSeconds);
 
-            var wantedRise = !CanBeChosen ? 0 : IsSelected ? _selectedRise : _isHovered ? _hoverRise : 0;
+            var canRise = CanBeChosen && _target.Pose != TilePose.FaceDown;
+            var wantedRise = !canRise ? 0 : IsSelected ? _selectedRise : _isHovered ? _hoverRise : 0;
             var isRising = !Mathf.Approximately(_rise, wantedRise);
             _rise = Mathf.MoveTowards(_rise, wantedRise, _riseSpeed * Time.deltaTime);
 

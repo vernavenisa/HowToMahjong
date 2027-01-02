@@ -7,9 +7,9 @@ namespace Mahjong.View.Tests
     public class LessonTileRowTests
     {
         private const float Tolerance = 0.001f;
-        private const float Width = 24;
-        private const float LargestTile = 2.6f;
-        private const float Depth = -3.5f;
+        private const float Width = 20;
+        private const float LargestTile = 3.4f;
+        private const float Depth = -5.3f;
 
         private static readonly TableMeasurements Measurements = new TableMeasurements();
 

@@ -83,8 +83,9 @@ namespace Mahjong.View
 
         private void ShowProgress()
         {
-            _prompt.text = _session.Feedback.Length > 0 ? _session.Feedback : _session.Step.Prompt;
-            _prompt.gameObject.SetActive(_prompt.text.Length > 0);
+            _prompt.text = _session.Message;
+            _prompt.gameObject.SetActive(_session.Message.Length > 0);
+            if (_session.IsStepDone) _tiles.StopTaps();
 
             if (!_session.IsStepDone) _next.Hide();
             else if (_session.IsLastStep) _next.Show(LessonText.Finish, () => Close(true));

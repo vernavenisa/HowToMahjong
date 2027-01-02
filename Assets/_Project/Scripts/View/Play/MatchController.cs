@@ -22,7 +22,6 @@ namespace Mahjong.View
         [SerializeField] private PacingSettings _pacing;
         [SerializeField, Tooltip("What each scoring pattern is called and means.")] private PatternGuideAsset _patterns;
         [SerializeField, Min(1), Tooltip("Tiles away at which a faan counts as almost there.")] private int _closeWithin = PatternTracker.DefaultCloseWithin;
-        [SerializeField, Min(1), Tooltip("Phones run at 30 unless asked for more.")] private int _framesPerSecond = 60;
 
         [Header("Views")]
         [SerializeField] private TableView _table;
@@ -66,8 +65,6 @@ namespace Mahjong.View
             _glossary = glossary;
             _faanTray = faanTray;
         }
-
-        private void Awake() => Application.targetFrameRate = _framesPerSecond;
 
         private async Awaitable Start()
         {

@@ -15,7 +15,7 @@ namespace Mahjong.View
 
         [Header("The row, in table units")]
         [SerializeField, Tooltip("Smaller is closer to the player.")] private float _depth = -5.3f;
-        [SerializeField, Min(1)] private float _width = 24;
+        [SerializeField, Min(1), Tooltip("Narrow enough to clear the buttons on a phone with a notch.")] private float _width = 20;
         [SerializeField, Min(0.1f)] private float _largestTile = 3.4f;
 
         [Header("Seconds")]
@@ -72,14 +72,15 @@ namespace Mahjong.View
 
         public void Clear() => Show(Array.Empty<IReadOnlyList<TileKind>>(), false, false, null);
 
+        public void StopTaps()
+        {
+            foreach (var tile in _tiles) tile.CanBeChosen = false;
+        }
+
         public void TurnOver()
         {
             var slots = Place(false);
-            for (var index = 0; index < slots.Count; index++)
-            {
-                _tiles[index].CanBeChosen = false;
-                _tiles[index].MoveTo(slots[index], _turnSeconds);
-            }
+            for (var index = 0; index < slots.Count; index++) _tiles[index].MoveTo(slots[index], _turnSeconds);
         }
 
         public void Mark(int tile, LessonTap tap)

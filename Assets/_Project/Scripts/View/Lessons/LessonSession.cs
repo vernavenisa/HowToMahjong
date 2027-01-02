@@ -18,7 +18,9 @@ namespace Mahjong.View
         public bool CanGoBack => _index > 0;
         public bool IsLastStep => StepNumber == Lesson.Steps.Count;
         public bool IsStepDone { get; private set; }
-        public string Feedback { get; private set; }
+
+        // What to do, after any word on the last tap. Praise replaces it once the step is done.
+        public string Message { get; private set; }
         public IReadOnlyList<IReadOnlyList<TileKind>> TileGroups { get; private set; }
         public IReadOnlyList<TileKind> Tiles { get; private set; }
 
@@ -69,14 +71,14 @@ namespace Mahjong.View
         {
             if (!_wanted.Contains(Tiles[tile]))
             {
-                Feedback = LessonText.Wrong(Tiles[tile]);
+                Message = LessonText.Wrong(Tiles[tile], Step.Prompt);
                 return LessonTap.Wrong;
             }
 
             _found.Add(tile);
             var total = Tiles.Count(_wanted.Contains);
             if (_found.Count == total) Finish();
-            else Feedback = LessonText.Found(_found.Count, total);
+            else Message = LessonText.Found(_found.Count, total, Step.Prompt);
             return LessonTap.Right;
         }
 
@@ -87,14 +89,14 @@ namespace Mahjong.View
             _wanted = new HashSet<TileKind>(TileNotation.Parse(Step.Wanted).SelectMany(group => group));
             TileGroups = TileNotation.Parse(Step.Tiles);
             Tiles = TileGroups.SelectMany(group => group).ToArray();
-            Feedback = string.Empty;
+            Message = Step.Prompt;
             IsStepDone = Step.Activity == LessonActivity.Read;
         }
 
         private void Finish()
         {
             IsStepDone = true;
-            Feedback = Step.Praise;
+            Message = Step.Praise;
         }
     }
 }

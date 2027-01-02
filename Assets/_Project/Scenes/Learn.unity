@@ -307,7 +307,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 72, y: 31}
+  m_SizeDelta: {x: 72, y: 37}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &274047201
 MonoBehaviour:
@@ -1362,7 +1362,7 @@ MonoBehaviour:
   m_MinWidth: -1
   m_MinHeight: -1
   m_PreferredWidth: -1
-  m_PreferredHeight: 34
+  m_PreferredHeight: 40
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -2085,7 +2085,7 @@ MonoBehaviour:
   _theme: {fileID: 11400000, guid: ef7d4ba62486a46ebad5a818d91a82c6, type: 2}
   _tilePrefab: {fileID: 6585218202157817143, guid: cf9bd1767044345cca8b6c0a18098ec9, type: 3}
   _depth: -5.3
-  _width: 24
+  _width: 20
   _largestTile: 3.4
   _arriveSeconds: 0.35
   _turnSeconds: 0.7
@@ -2232,7 +2232,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 90, y: 34}
+  m_SizeDelta: {x: 90, y: 40}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &1241842355
 MonoBehaviour:

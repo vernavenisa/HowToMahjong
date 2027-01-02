@@ -14,8 +14,8 @@ namespace Mahjong.View
         private const string StartingHand = "23478d 556b 23c EEP";
         private const string FinishedHand = "234678d 555b 123c EE";
 
-        // Each round of discards, starting with the viewer.
-        private static readonly string[] DiscardRounds = { "N 9b W 1c", "1d 8c S 2b" };
+        // Each round of discards. The viewer goes last, so the latest discard is the one nearest to them.
+        private static readonly string[] DiscardRounds = { "9b W 1c N", "8c S 2b 1d" };
 
         public static TableState For(LessonTable table)
         {
@@ -47,9 +47,11 @@ namespace Mahjong.View
         {
             foreach (var round in DiscardRounds)
             {
-                for (var seat = 0; seat < SeatCount; seat++)
+                var kinds = TileNotation.Parse(round);
+                for (var turn = 0; turn < SeatCount; turn++)
                 {
-                    var tile = new Tile(ids++, TileNotation.Parse(round)[seat].Single());
+                    var seat = (Viewer + 1 + turn) % SeatCount;
+                    var tile = new Tile(ids++, kinds[turn].Single());
                     state.Apply(new TileDrawnEvent(seat, tile, DrawSource.Front).ViewedBy(Viewer));
                     state.Apply(new TileDiscardedEvent(seat, tile));
                 }

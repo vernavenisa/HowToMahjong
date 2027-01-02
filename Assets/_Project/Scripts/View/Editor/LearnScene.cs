@@ -17,7 +17,7 @@ namespace Mahjong.View.Editor
         private static readonly Vector2 TitleArea = new Vector2(360, 44);
         private static readonly Vector2 ColumnSize = new Vector2(365, 320);
         private const float ColumnTop = 56;
-        private const float RowHeight = 34;
+        private const float RowHeight = 40;
         private const float StatusWidth = 90;
         private const float StartWidth = 72;
 

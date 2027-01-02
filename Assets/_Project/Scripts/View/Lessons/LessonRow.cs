@@ -9,6 +9,7 @@ namespace Mahjong.View
         [SerializeField] private TMP_Text _title;
         [SerializeField] private TMP_Text _status;
         [SerializeField] private ActionButton _start;
+        [SerializeField, Tooltip("Space between the status and the button.")] private float _gap = 10;
         [SerializeField] private Color _ready = new Color(0.98f, 0.95f, 0.88f);
         [SerializeField] private Color _notReady = new Color(0.60f, 0.65f, 0.70f);
 
@@ -25,6 +26,8 @@ namespace Mahjong.View
             _title.color = lesson.IsReady ? _ready : _notReady;
             _status.color = _title.color;
             _status.text = StatusOf(lesson, isDone);
+            var buttonWidth = ((RectTransform)_start.transform).rect.width;
+            _status.rectTransform.anchoredPosition = lesson.IsReady ? Vector2.left * (buttonWidth + _gap) : Vector2.zero;
 
             if (lesson.IsReady) _start.Show(isDone ? LessonText.Again : LessonText.Start, () => onChosen(lesson));
             else _start.Hide();

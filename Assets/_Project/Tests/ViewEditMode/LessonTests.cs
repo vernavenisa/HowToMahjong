@@ -52,11 +52,11 @@ namespace Mahjong.View.Tests
             var session = Session(Tap("2d 5d", "5d"));
 
             Assert.AreEqual(LessonTap.Wrong, session.Tap(0));
-            StringAssert.Contains("2 of dots", session.Feedback);
+            StringAssert.Contains("2 of dots", session.Message);
             Assert.IsFalse(session.IsStepDone);
             Assert.AreEqual(LessonTap.Right, session.Tap(1));
             Assert.IsTrue(session.IsStepDone);
-            Assert.AreEqual("Well done.", session.Feedback);
+            Assert.AreEqual("Well done.", session.Message);
         }
 
         [Test]
@@ -67,10 +67,32 @@ namespace Mahjong.View.Tests
             session.Tap(0);
             Assert.AreEqual(LessonTap.Ignored, session.Tap(0));
             Assert.IsFalse(session.IsStepDone);
-            StringAssert.Contains("1 of 2", session.Feedback);
+            StringAssert.Contains("1 of 2", session.Message);
             session.Tap(2);
             Assert.IsTrue(session.IsStepDone);
             Assert.AreEqual(LessonTap.Ignored, session.Tap(1));
+        }
+
+        [Test]
+        public void TheInstructionStaysUntilTheStepIsDone()
+        {
+            var session = Session(Tap("1b 2d 3b", "1b 3b"));
+            Assert.AreEqual("Tap it.", session.Message);
+
+            session.Tap(1);
+            Assert.AreEqual("That's the 2 of dots. Tap it.", session.Message);
+            session.Tap(0);
+            Assert.AreEqual("Found 1 of 2. Tap it.", session.Message);
+            session.Tap(2);
+            Assert.AreEqual("Well done.", session.Message);
+        }
+
+        [Test]
+        public void TheLatestDiscardIsThePlayersOwn()
+        {
+            var state = LessonTables.For(LessonTable.Discards);
+
+            Assert.AreEqual(state.LatestDiscard, state.Players[state.Viewer].Discards.Last());
         }
 
         [Test]
